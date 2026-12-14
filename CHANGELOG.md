@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0](https://github.com/snowopsdev/selara/compare/v0.7.0...v0.8.0) (2026-12-14)
+
+
+### Features
+
+* **desktop:** Redesign Settings and simplify in-app updates ([6eac995](https://github.com/snowopsdev/selara/commit/6eac995733308c7b38a16eaae5e60dc6388b1e26))
+* **desktop:** Redesign Settings and simplify in-app updates ([#178](https://github.com/snowopsdev/selara/issues/178)) ([bbccf5a](https://github.com/snowopsdev/selara/commit/bbccf5a211bd2941a667a0f83eb838e25bb3e41b))
+
+
+### Documentation
+
+* **github:** Shorten the pull request template ([bb307fa](https://github.com/snowopsdev/selara/commit/bb307fac90208d83d76052157e0656e5dae4e695))
+* **readme:** Describe the 0.7 moment of use and Settings redesign ([#138](https://github.com/snowopsdev/selara/issues/138)) ([1cd465f](https://github.com/snowopsdev/selara/commit/1cd465f1deb7a4aab0ce86b6a777fa98707d56bd))
+
 ## [0.7.0](https://github.com/snowopsdev/selara/compare/v0.6.0...v0.7.0) (2026-10-08)
 
 
