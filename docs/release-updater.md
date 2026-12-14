@@ -99,9 +99,29 @@ gh run watch <run-id>
 ```
 
 Historical releases keep their original six-asset inventory and disabled updater.
-Optional tap publication requires `HOMEBREW_TAP_TOKEN`, verifies that the selected
-tag is latest, rejects version downgrades, and never force-pushes. Recovering an
-older tag never changes GitHub's latest release selection.
+Recovering an older tag never changes GitHub's latest release selection.
+
+## Homebrew tap
+
+After verifying the release downloads, the desktop workflow copies
+`selara-cask.rb` and `selara-formula.rb` into `Casks/selara.rb` and
+`Formula/selara.rb` in [snowopsdev/homebrew-selara](https://github.com/snowopsdev/homebrew-selara).
+It checks that the release is GitHub's latest, compares the versions in both
+tap files, and pushes one commit to `main` only when the files change. It never
+force-pushes. An older recovery cannot replace a newer version.
+
+For setup or rotation, add a dedicated SSH public key with write access under
+the **tap repository's** Settings → Deploy keys. Store its private half in
+**snowopsdev/selara** as the Actions secret `HOMEBREW_TAP_DEPLOY_KEY`.
+Verify the next run before removing a previous key. An existing
+`HOMEBREW_TAP_TOKEN` with write access to the tap also works over HTTPS
+when the deploy key is absent. With neither credential the workflow still
+publishes the release files and reports the skipped tap step in the run summary.
+
+If tap publication fails or a completed release becomes latest later, run
+the desktop recovery command above with the current tag. It reuses and
+verifies the existing assets. Compare the tap's two files with the release
+downloads and check that Homebrew reports the new version for both packages.
 
 ## Installation transaction
 

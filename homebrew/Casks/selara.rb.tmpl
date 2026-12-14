@@ -9,7 +9,7 @@ cask "selara" do
   desc "Select text anywhere, press a hotkey, rewrite it with the LLM of your choice"
   homepage "https://github.com/snowopsdev/selara"
 
-  depends_on macos: ">= :big_sur"
+  depends_on macos: :big_sur
   depends_on arch: :arm64
 
   app "Selara.app"
