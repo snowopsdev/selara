@@ -12,6 +12,53 @@ import test from "node:test";
 import { validateAppleCredentials } from "./apple-signing.mjs";
 import { createSigningKeychain, deleteSigningKeychain, keychainSearchLockPath } from "./keychain-search-list.mjs";
 
+test("preflight identifies the failing operation without exposing subprocess data", t => {
+  const secret = "test-only-private-value";
+  const config = {
+    APPLE_CERTIFICATE: Buffer.from("fixture").toString("base64"),
+    APPLE_CERTIFICATE_PASSWORD: secret,
+    APPLE_SIGNING_IDENTITY: "Test",
+    APPLE_ID: "test@example.invalid",
+    APPLE_PASSWORD: secret,
+    APPLE_TEAM_ID: "EXAMPLE",
+  };
+  t.after(() => {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  });
+  let fail;
+  let cleaned = false;
+  t.mock.method(childProcess, "execFileSync", (command, args, options) => {
+    if (command === "/usr/bin/lockf") {
+      if (JSON.parse(options.input).operation === "delete") cleaned = true;
+      return;
+    }
+    if (args[0] === fail.operation) {
+      throw Object.assign(new Error(`failed command ${args.join(" ")} ${secret}`), {
+        stderr: Buffer.from(`${secret} ${fail.stderr ?? ""}`),
+        stdout: Buffer.from(`${secret} ${fail.stdout ?? ""}`),
+      });
+    }
+  });
+  syncBuiltinESMExports();
+  for (fail of [
+    { operation: "import", stderr: "MAC verification failed", message: /importing signing certificate .*certificate format and password/ },
+    { operation: "--force", stderr: "errSecInternalComponent", message: /signing and timestamping probe .*keychain access/ },
+    { operation: "--verify", stderr: "unsupported error", message: /verifying probe signature .*check signing configuration/ },
+    { operation: "notarytool", stdout: "HTTP status code 401", message: /checking notarization access .*authentication rejected/ },
+    { operation: "notarytool", stderr: "403 agreement required", message: /checking notarization access .*agreements/ },
+  ]) {
+    cleaned = false;
+    assert.throws(() => validateAppleCredentials(config), error => {
+      assert.match(error.message, fail.message);
+      assert.ok(!error.stack.includes(secret));
+      assert.equal(error.cause, undefined);
+      return true;
+    });
+    assert.ok(cleaned);
+  }
+});
+
 test("macOS preflight signs with an isolated keychain and preserves existing keychains", {
   skip: process.platform !== "darwin",
 }, (t) => {

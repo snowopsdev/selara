@@ -79,7 +79,18 @@ the verified published DMG, including archive-present/signature-missing cases.
 Missing archives are derived from that exact app. macOS metadata sidecars are
 excluded from archives. Conflicting assets fail without overwrites.
 
-Run recovery from `main`, for example:
+If signing failed before the CLI archive and checksum were published, run
+the Release workflow from `main` with the existing stable tag. This skips
+release-please, verifies the tag belongs to main, uses the tagged source
+with current packaging tools, and continues to desktop publication after
+verifying the CLI. The Apple preflight identifies the failed operation
+without printing subprocess errors or credentials.
+
+```sh
+gh workflow run release.yml --ref main -f tag=v0.8.0
+```
+
+When both CLI assets are already available, run desktop recovery from `main`:
 
 ```sh
 gh workflow run desktop-release.yml --ref main -f tag=v0.4.0
