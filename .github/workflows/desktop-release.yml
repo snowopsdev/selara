@@ -23,6 +23,8 @@ on:
         required: false
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
         required: false
+      HOMEBREW_TAP_DEPLOY_KEY:
+        required: false
       HOMEBREW_TAP_TOKEN:
         required: false
   workflow_dispatch:
@@ -46,7 +48,7 @@ jobs:
     env:
       SELARA_BUILD_MODE: recovery
       TAG: ${{ inputs.tag }}
-      HAS_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
+      HAS_TAP_CREDENTIALS: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY != '' || secrets.HOMEBREW_TAP_TOKEN != '' }}
     steps:
       - name: Require a workflow from main
         env:
@@ -138,15 +140,17 @@ jobs:
           node tooling/scripts/release/desktop-release.mjs verify "$TAG" source artifacts
 
       - name: Checkout Homebrew tap
-        if: env.HAS_TAP_TOKEN == 'true'
+        if: env.HAS_TAP_CREDENTIALS == 'true'
         uses: actions/checkout@v7
         with:
           repository: snowopsdev/homebrew-selara
-          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          ref: main
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN || github.token }}
           path: tap
 
       - name: Prevent outdated recovery from downgrading the tap
-        if: env.HAS_TAP_TOKEN == 'true'
+        if: env.HAS_TAP_CREDENTIALS == 'true'
         id: tap
         env:
           GH_TOKEN: ${{ github.token }}
@@ -157,16 +161,28 @@ jobs:
         working-directory: tap
         run: |
           mkdir -p Casks Formula
-          cp ../artifacts/homebrew/Casks/selara.rb Casks/selara.rb
-          cp ../artifacts/homebrew/Formula/selara.rb Formula/selara.rb
+          cp ../artifacts/verified/selara-cask.rb Casks/selara.rb
+          cp ../artifacts/verified/selara-formula.rb Formula/selara.rb
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Casks/selara.rb Formula/selara.rb
-          git diff --cached --quiet || git commit -m "selara ${TAG#v}"
+          if git diff --cached --quiet; then
+            echo "Homebrew tap already matches $TAG." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "selara ${TAG#v}"
           # Never force: a concurrent newer tap commit must reject this push.
-          git push
+          git push origin HEAD:refs/heads/main
+          echo "Published [the Homebrew cask and formula](https://github.com/snowopsdev/homebrew-selara/commit/$(git rev-parse HEAD)) for $TAG." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Summarize release verification
+        env:
+          PUBLISH_TAP: ${{ steps.tap.outputs.publish }}
         run: |
           echo "### Verified desktop release ${TAG}" >> "$GITHUB_STEP_SUMMARY"
           echo "CLI, DMG, checksums, Homebrew files, and configured updater assets downloaded and verified." >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$HAS_TAP_CREDENTIALS" != true ]]; then
+            echo "Skipped tap publication because no tap credential is configured." >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$PUBLISH_TAP" != true ]]; then
+            echo "Skipped tap publication because $TAG is not the latest release." >> "$GITHUB_STEP_SUMMARY"
+          fi

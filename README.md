@@ -65,15 +65,23 @@ The `serve` shell registers the custom-instruction and command hotkeys, builds t
 
 ## Install (macOS)
 
-Every GitHub Release ships a `Selara-<version>-macos-arm64.dmg` (the menu-bar app), a `selara-<version>-macos-arm64.tar.gz` (the CLI), and Homebrew files. With the tap configured:
+On an Apple silicon Mac, download the signed, notarized disk image from the [latest release](https://github.com/snowopsdev/selara/releases/latest) or install the menu bar app from the [Homebrew tap](https://github.com/snowopsdev/homebrew-selara).
 
 ```bash
 brew tap snowopsdev/selara
-brew install --cask selara      # menu-bar app
-brew install selara             # CLI
+brew trust --cask snowopsdev/selara/selara
+brew install --cask snowopsdev/selara/selara
 ```
 
-Until the release is signed and notarized by Apple, macOS may report the app as damaged on first launch; clear the quarantine flag with `xattr -d com.apple.quarantine /Applications/Selara.app`. Only verified notarized releases remove this caveat. The first upgrade from v0.4.1 must be installed manually; see [release and update recovery](docs/release-updater.md). Building from source is described next.
+The app includes its own CLI. Use the formula below if you also want the standalone `selara` command in your shell.
+
+```bash
+brew tap snowopsdev/selara
+brew trust --formula snowopsdev/selara/selara
+brew install --formula snowopsdev/selara/selara
+```
+
+Skip the `brew trust` command on older Homebrew versions that lack it. For Homebrew updates, run `brew update` followed by `brew upgrade --cask snowopsdev/selara/selara` or `brew upgrade --formula snowopsdev/selara/selara`. If you still use v0.4.1, [install the current disk image manually](docs/release-updater.md#first-upgrade-and-release-gate).
 
 ## Quick start (macOS)
 
