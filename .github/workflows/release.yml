@@ -12,6 +12,12 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable release to recover, including the CLI (vX.Y.Z)
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -25,14 +31,22 @@ concurrency:
 jobs:
   release-please:
     name: Release PR / tag
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
-      release_created: ${{ steps.rp.outputs.release_created }}
-      tag_name: ${{ steps.rp.outputs.tag_name }}
+      publish: ${{ steps.rp.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch' }}
+      tag_name: ${{ steps.rp.outputs.tag_name || inputs.tag }}
       version: ${{ steps.rp.outputs.version }}
       pr: ${{ steps.rp.outputs.pr }}
     steps:
+      - name: Require a version tag for recovery
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ inputs.tag }}
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+
       - id: rp
+        if: github.event_name == 'push'
         uses: googleapis/release-please-action@v5
         with:
           # Optional: a fine-grained PAT (contents + pull-requests: write) lets
@@ -78,24 +92,46 @@ jobs:
   assets:
     name: Attach macOS CLI
     needs: release-please
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    if: needs.release-please.outputs.publish == 'true'
     runs-on: macos-latest
+    env:
+      TAG: ${{ needs.release-please.outputs.tag_name }}
     steps:
-      - name: Checkout tag
+      # As in desktop-release.yml, use trusted packaging tools from main
+      # and pin the source to a published release in main's history.
+      - name: Checkout packaging tools
         uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
+          ref: ${{ github.workflow_sha }}
+          path: tooling
+          sparse-checkout: scripts/release
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Resolve published release tag
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tooling/scripts/release/desktop-release.mjs resolve "$TAG"
+
+      - name: Checkout release source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.release.outputs.sha }}
+          path: source
+          persist-credentials: false
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@1.95.0
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
-
-      - name: Install Node
-        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          workspaces: source -> target
 
       - name: Install Python
         uses: actions/setup-python@v7
@@ -103,12 +139,11 @@ jobs:
           python-version: "3.12"
 
       - name: Install packaging dependencies
-        working-directory: apps/selara-desktop
+        working-directory: source/apps/selara-desktop
         run: npm ci --no-audit --no-fund
 
       - name: Build, sign, and publish the complete native CLI
         env:
-          TAG: ${{ needs.release-please.outputs.tag_name }}
           GH_TOKEN: ${{ github.token }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -118,13 +153,13 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: node scripts/release/package-cli.mjs "$TAG" .
+        run: node tooling/scripts/release/package-cli.mjs "$TAG" source
 
   # Share the same packaging workflow with manual recovery of an existing tag.
   desktop:
     name: Publish macOS desktop
     needs: [release-please, assets]
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    if: needs.release-please.outputs.publish == 'true'
     uses: ./.github/workflows/desktop-release.yml
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
