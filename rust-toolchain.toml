@@ -1,3 +1,4 @@
 [toolchain]
-channel = "stable"
+# Match CI and the bundled runtime. tauri-build 2.6.3 assumes Cargo's pre-1.100 OUT_DIR layout.
+channel = "1.95.0"
 components = ["rustfmt", "clippy"]

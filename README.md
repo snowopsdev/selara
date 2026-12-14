@@ -77,7 +77,7 @@ Until the release is signed and notarized by Apple, macOS may report the app as 
 
 ## Quick start (macOS)
 
-Building from source requires Rust 1.95 or newer and Xcode command-line tools, including Swift. The Settings app also needs Node.js. See [CONTRIBUTING.md](CONTRIBUTING.md) for full setup and platform requirements.
+Building from source uses the pinned Rust 1.95.0 toolchain and Xcode command-line tools, including Swift. The Settings app also needs Node.js. See [CONTRIBUTING.md](CONTRIBUTING.md) for full setup and platform requirements.
 
 1. **Create the config** (once):
 
