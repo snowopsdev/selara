@@ -161,7 +161,10 @@ jobs:
         working-directory: tap
         run: |
           mkdir -p Casks Formula
-          cp ../artifacts/verified/selara-cask.rb Casks/selara.rb
+          # Homebrew 7 rejects the v0.8.0 minimum OS syntax in developer mode.
+          # Keep the original release asset intact when recovering that tag.
+          sed 's/^  depends_on macos: ">= :big_sur"$/  depends_on macos: :big_sur/' \
+            ../artifacts/verified/selara-cask.rb > Casks/selara.rb
           cp ../artifacts/verified/selara-formula.rb Formula/selara.rb
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

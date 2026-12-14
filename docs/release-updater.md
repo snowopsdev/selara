@@ -110,6 +110,12 @@ It checks that the release is GitHub's latest, compares the versions in both
 tap files, and pushes one commit to `main` only when the files change. It never
 force-pushes. An older recovery cannot replace a newer version.
 
+The v0.8.0 release cask uses `depends_on macos: ">= :big_sur"`, which Homebrew
+7 rejects when `HOMEBREW_DEVELOPER=1`. The tap uses the equivalent
+`depends_on macos: :big_sur` for macOS 11 or later. Only this line changes.
+The original release files, URLs and checksums stay intact. New casks
+already use this syntax.
+
 For setup or rotation, add a dedicated SSH public key with write access under
 the **tap repository's** Settings → Deploy keys. Store its private half in
 **snowopsdev/selara** as the Actions secret `HOMEBREW_TAP_DEPLOY_KEY`.
