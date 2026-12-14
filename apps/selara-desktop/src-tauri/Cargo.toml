@@ -27,7 +27,8 @@ anyhow = { workspace = true }
 window-vibrancy = "0.8.0"
 libc = "0.2"
 tauri-plugin-dialog = "2"
-tauri-plugin-updater = "2"
+# macOS uses tar.gz. The optional ZIP installer pulls in a Windows-only dependency.
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "system-proxy"] }
 tauri-plugin-process = "2"
 # Already in the tree through tauri; encodes app icons as data URLs and
 # decodes the share image the webview renders.
