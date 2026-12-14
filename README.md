@@ -40,7 +40,7 @@ Inspired by [theJayTea/WritingTools](https://github.com/theJayTea/WritingTools).
 - **Size limits.** A replacement caution, a soft warning, and a hard maximum, set on one ruler with page equivalents, so a stray select-all never sends 100k characters to a metered API. They apply to menu, custom-instruction, and shortcut runs alike.
 - **Secret guard.** If the selection looks like it holds an API key, a private key block, a JWT, or a card number, Selara asks before sending it to a hosted provider; local servers are exempt.
 - **Live config.** Everything lives in one TOML file. The `serve` process watches the config directory for changes and re-registers hotkeys as soon as the Settings app saves (with a 5-second poll as a fallback), while staying idle otherwise.
-- **Menu-bar Settings app.** A Tauri tray app with Status, General, Providers, Commands, History, Usage, and Limits tabs. Status opens on a single **Ready** verdict, or a three-step setup on a fresh install. A single-line footer keeps the app version and update controls on the left and reports problems on the right. No Dock icon, closes to the tray.
+- **Menu-bar Settings app.** Open Status to see your shortcut, try a command, or finish setup. Use the sidebar to switch sections and check for new releases. Closing Settings leaves Selara in the menu bar.
 - **Local usage, cost, and a shareable receipt.** The Usage tab and `selara usage` show requests and reported token counts for today, the last 30 days, and all time. The tab adds a 30-day chart, a breakdown by model and provider, and a receipt of your all-time writing that you can copy or save as a 1080×1350 image for social posts; it holds totals only, never your text. Costs are estimates for known models on their vendor's API; subscription, local, and custom endpoints remain unpriced. The ledger stays on your device.
 - **Scriptable CLI.** `selara init`, `selara list-commands`, `selara run <command>`, `selara usage`, and `selara key set|clear|status` for pipelines and quick checks.
 - **Keys in the keychain.** API keys go into the OS credential store (macOS Keychain) by default; `config.toml` stays free of secrets unless you choose otherwise.
@@ -77,7 +77,7 @@ Until the release is signed and notarized by Apple, macOS may report the app as 
 
 ## Quick start (macOS)
 
-Building from source requires Rust 1.95 or newer and Xcode command-line tools, including Swift. The Settings app also needs Node.js. See [CONTRIBUTING.md](CONTRIBUTING.md) for full setup and platform requirements.
+Building from source uses the pinned Rust 1.95.0 toolchain and Xcode command-line tools, including Swift. The Settings app also needs Node.js. See [CONTRIBUTING.md](CONTRIBUTING.md) for full setup and platform requirements.
 
 1. **Create the config** (once):
 
@@ -119,35 +119,41 @@ Orca worktree setup copies ignored `.env` and `.env.*` files from the main check
 
 ## Settings app tour
 
-Settings changes are saved to the same `config.toml`. General, Limits, and the command editor save each field as soon as you press Return or leave it, the way System Settings does, with a brief **✓ Saved** beside the field; an invalid value shakes and is not saved. Providers saves with its button. If `serve` is running, saved changes apply within about a second. Right-click a command or History entry for its actions, and use ↑/↓ to move between tabs in the sidebar. With Reduce Motion on, animations become short crossfades.
+Settings changes are saved to the same `config.toml`. General, Limits, and the command editor save each field as soon as you press Return or leave it, the way System Settings does, with a brief **✓ Saved** beside the field; an invalid value shakes and is not saved. Providers saves with its button. If `serve` is running, saved changes apply within about a second. Right-click a command or History entry for its actions. Use ↑/↓ in the sidebar or press ⌘1 through ⌘7 to jump to a section in sidebar order. With Reduce Motion on, animations become short crossfades.
 
 The screenshots below use example data.
 
 ### Status
 
+<img alt="Status showing Ready, the custom instruction shortcut, Try a command, and four rows of system details" src="docs/screenshots/readme/settings-status.png" width="820">
+
+Settings opens on **Status**. Once setup is complete, **Ready** shows the shortcut to use with selected text. If the active provider has no recorded requests, Selara adds **provider not yet tested**.
+
 <table>
   <tr>
-    <td width="50%"><img alt="Status reading Ready with the custom-instruction shortcut as keycaps, a Try a command pad showing a Proofread word diff, and Shell, Accessibility, Provider, and Shortcuts chips" src="docs/screenshots/readme/settings-status-try.png"></td>
-    <td width="50%"><img alt="Status on a fresh install: Welcome to Selara with three numbered steps to start the shell, allow Accessibility, and connect a model" src="docs/screenshots/readme/settings-status-setup.png"></td>
+    <td width="50%"><img alt="First launch with steps to start the background service, allow Accessibility, and connect a model" src="docs/screenshots/readme/settings-status-setup.png"></td>
+    <td width="50%"><img alt="Try a command showing a Proofread word diff" src="docs/screenshots/readme/settings-status-try.png"></td>
   </tr>
 </table>
 
-The tab the app opens on. When everything is in place it says **Ready** and shows the custom-instruction shortcut as keycaps; until a request has actually gone through it says **Ready · provider not yet tested**. On a fresh install it shows **Welcome to Selara** with three numbered steps instead (start the shell, allow Accessibility, connect a model), and each step advances as soon as it is done.
+On a fresh install, follow the three steps under **Welcome to Selara**. Each step advances as soon as it is done. **Try a command** sends sample text through your active connection and shows a word diff without pasting anything. Each run uses tokens and counts toward Usage.
 
-**Try it…** opens a pad that runs any command on sample text through your active connection and shows the result as a word diff. Nothing is pasted anywhere, but each run spends tokens and counts toward Usage.
+Expand a row in **System details** to inspect it.
 
-Four chips summarize the details; select one to expand it:
+- **Background service** shows whether `selara serve` is running and its process ID. **Troubleshooting** shows the path to `serve.pid` and the Terminal command to run the service yourself.
+- **Accessibility** shows the permission reported by the managed service. Choose **Open Accessibility settings** to grant access. An external service can show **Can’t verify** without blocking Ready. Restart it under Settings management to inspect the grant.
+- **Provider** shows the saved connection, model, endpoint or executable, and authentication method. **Check connection** lists API models, checks the Codex sign-in, or checks an external CLI's version. CLI version checks do not establish account or model access. The API key is never displayed.
+- **Shortcuts** lists the custom instruction hotkey and every command with a shortcut.
 
-- **Shell**: whether `selara serve` is running, with its pid. `serve` writes `serve.pid` next to the config file while it runs and removes it on exit; **Troubleshooting** shows that path and the Terminal command to run it yourself.
-- **Accessibility**: the grant reported by Selara's managed `serve` process, with an **Open Accessibility settings** button when needed. A process started outside Settings shows **Can’t verify** without blocking Ready; restart it under Settings management to inspect its grant.
-- **Provider**: the saved connection, model, endpoint or executable, and auth mode. **Check connection** lists API models, checks the Codex sign-in, or checks an external CLI's version. CLI version checks do not establish account or model access. The API key is never displayed.
-- **Shortcuts**: the custom-instruction hotkey and every command that has its own shortcut.
-
-**Refresh** re-reads the config and re-runs the checks.
+**Refresh** re-reads the config and runs the checks again.
 
 ### App version and updates
 
-The footer spans the whole window on every tab. The left side shows the installed version, update state, and a button to check for updates. When a release is available, **Install and restart** appears there. Download progress and expandable details keep update errors and release notes accessible. The right side stays empty unless something goes wrong, such as a failed save; routine updates like **Saved** are announced to VoiceOver without taking space. Development builds may have automatic updates disabled.
+Open **Updates** at the bottom of the sidebar from any section. Release builds check at startup and every 24 hours. You can also check manually. When an update is available, review the release notes, save any changes, and choose **Install and restart**. Selara shows download progress, verifies the signed update, and waits for active work to finish before restarting.
+
+<img alt="Example update showing the installed and available versions, release notes, Check again, and Install and restart" src="docs/screenshots/readme/settings-updates.png" width="820">
+
+If an update fails, use **Retry** to check again or download the DMG from the GitHub releases link. Local builds show the manual download option. See [release and update recovery](docs/release-updater.md) for installation requirements and older versions.
 
 ### General
 

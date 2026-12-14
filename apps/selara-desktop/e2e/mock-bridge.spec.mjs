@@ -61,6 +61,7 @@ test.describe("mock bridge", () => {
 
   test("installing an update walks through the native lifecycle", async ({ page }) => {
     await openSettings(page, "update");
+    await page.locator("#update-details-toggle").click();
     await page.locator("#status-install-update").click();
     await expect(page.locator("#status-updates-state")).toHaveText("Installing…", { timeout: 5_000 });
   });

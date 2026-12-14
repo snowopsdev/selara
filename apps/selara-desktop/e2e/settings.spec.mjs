@@ -76,17 +76,20 @@ test("sidebar behaves like a source list", async ({ page }) => {
   await expect(page.locator('.nav-item[tabindex="0"]')).toHaveCount(1);
   await current.focus();
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator("#section-general")).toBeVisible();
-  await expect(page.locator('.nav-item[data-section="general"]')).toBeFocused();
-  await expect(page.locator(".nav-item[aria-current=page]")).toHaveAttribute("data-section", "general");
+  await expect(page.locator("#section-commands")).toBeVisible();
+  await expect(page.locator('.nav-item[data-section="commands"]')).toBeFocused();
+  await expect(page.locator(".nav-item[aria-current=page]")).toHaveAttribute("data-section", "commands");
   await page.keyboard.press("End");
   await expect(page.locator("#section-limits")).toBeVisible();
   await page.keyboard.press("Home");
   await expect(page.locator("#section-status")).toBeVisible();
   await page.locator("main.content").evaluate((el) => { el.scrollTop = 400; });
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator("#section-general h1")).toBeInViewport();
+  await expect(page.locator("#section-commands h1")).toBeInViewport();
   expect(await page.locator("main.content").evaluate((el) => el.scrollTop)).toBe(0);
+  await page.keyboard.press("Meta+5");
+  await expect(page.locator('.nav-item[data-section="general"]')).toBeFocused();
+  await expect(page.locator("#section-general")).toBeVisible();
   const selection = await page.locator(".nav-item.active").evaluate((el) => getComputedStyle(el).boxShadow);
   expect(selection).toBe("none");
   expect(problems).toEqual([]);
@@ -128,7 +131,7 @@ test("groups and buttons follow macOS metrics", async ({ page }) => {
     const cs = getComputedStyle(el);
     return { height: el.getBoundingClientRect().height, radius: parseFloat(cs.borderTopLeftRadius) };
   });
-  expect(metrics.height).toBe(24);
+  expect(metrics.height).toBe(28);
   expect(metrics.radius).toBeLessThan(metrics.height / 2);
   await button.hover();
   await page.mouse.down();
@@ -163,9 +166,11 @@ test("General saves each field when it is committed", async ({ page }) => {
 test("update scenario offers install and shows release notes", async ({ page }, testInfo) => {
   const problems = await openSettings(page, "update");
   await expect(page.locator("#status-updates-state")).toHaveText("v0.8.0 available");
-  await expect(page.locator("#status-install-update")).toBeVisible();
   await page.locator("#update-details-toggle").click();
-  await expect(page.locator(".update-popover")).toBeVisible();
+  await expect(page.locator("#status-install-update")).toBeVisible();
+  await expect(page.locator("#update-notes")).toContainText("Faster command menu");
+  await expect(page.locator(".update-popover")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#app-version")).toBeHidden();
   await settle(page);
   await page.screenshot({ path: artifactPath(testInfo, "flow-update-popover.png") });
   expect(problems).toEqual([]);
@@ -305,7 +310,7 @@ test("the page title stays in the title bar while content scrolls", async ({ pag
   const problems = await openSettings(page);
   // Status fits a full-size window now; a short one makes it scroll.
   await page.setViewportSize({ width: page.viewportSize().width, height: 260 });
-  const title = page.locator("#section-status > h1");
+  const title = page.locator("#section-status > .status-head");
   await expect(title).toHaveAttribute("data-tauri-drag-region", "");
   await page.locator("main.content").evaluate((el) => { el.scrollTop = 300; });
   await expect(page.locator("main.content")).toHaveClass(/scrolled/);

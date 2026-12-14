@@ -10,7 +10,7 @@ Thanks for your interest in contributing. This document covers how to build, tes
 
 ## Prerequisites
 
-- Rust stable, version 1.95 or newer (edition 2021 workspace; required by the egui shell)
+- Rust 1.95.0 with rustfmt and Clippy. Rustup selects it automatically in this workspace.
 - On macOS: Xcode command-line tools, including Swift (Accessibility / hotkey / native command progress / egui `serve` shell). Cargo compiles the local Swift progress bridge automatically; no package download is required.
 - For the Tauri Settings app (`apps/selara-desktop`): Node.js + a package manager, plus platform-specific Tauri dependencies
 
@@ -64,7 +64,9 @@ the same transparent 48-point indicator.
 
 CI checks Rust formatting/lints/tests, macOS platform behavior, frontend DOM regressions and committed dist, release helpers, and full app/DMG packaging. Packaging runs both local mode with empty Apple credentials and updater mode with a temporary test key. It verifies every bundled executable and the signed updater archive. The actual pinned writing runtime runs hostile-home isolation and authentication race tests. Python 3.12 and Rust 1.95.0 are required for that native runtime; its build is locked and cached. Interactive Accessibility and production notarization still require a local/release check.
 
-Dependency upkeep is automated: Dependabot opens weekly PRs for Cargo, npm (`apps/selara-desktop`), and GitHub Actions, grouping minor and patch bumps into one PR per ecosystem (`.github/dependabot.yml`). `cargo audit` runs in CI against the RustSec advisory database on every `Cargo.toml`/`Cargo.lock` change and on a weekly schedule (`.github/workflows/audit.yml`). `rust-toolchain.toml` pins the `stable` channel with `rustfmt` and `clippy`, so local builds and CI use the same toolchain.
+Dependabot opens weekly PRs for Cargo, npm (`apps/selara-desktop`), and GitHub Actions, grouping minor and patch bumps into one PR per ecosystem (`.github/dependabot.yml`). `cargo audit` runs in CI against the RustSec advisory database on every `Cargo.toml`/`Cargo.lock` change and on a weekly schedule (`.github/workflows/audit.yml`).
+
+Keep `rust-toolchain.toml` in sync with the CI and release toolchains. Before moving to Cargo 1.100 or newer, update `tauri-build` to a version that supports the [new build directory layout](https://github.com/tauri-apps/tauri/pull/15831). Otherwise, the desktop build tries to replace Cargo’s `build/selara` directory with the CLI sidecar.
 
 ### Platform notes
 
