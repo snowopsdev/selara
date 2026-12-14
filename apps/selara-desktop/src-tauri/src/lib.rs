@@ -1607,11 +1607,19 @@ async fn install_pending_update(app: &AppHandle) -> Result<(), String> {
             total: None,
         },
     );
+    // Each notification updates the native menu and crosses the webview
+    // bridge. Bound that work independently of the network chunk size.
+    let mut last_progress = Instant::now();
     let mut downloaded = 0u64;
     let bytes = update
         .download(
             |count, total| {
                 downloaded = downloaded.saturating_add(count as u64);
+                if total != Some(downloaded) && last_progress.elapsed() < Duration::from_millis(100)
+                {
+                    return;
+                }
+                last_progress = Instant::now();
                 publish_update_status(
                     app,
                     UpdateStatus::Downloading {

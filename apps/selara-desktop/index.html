@@ -8,25 +8,32 @@
 :root {
   color-scheme: light dark;
   /* Fallback only: the app replaces --accent with the macOS accent color. */
-  --accent: #0a84ff;
+  --accent: #104de6;
   --accent-press: color-mix(in srgb, var(--accent) 86%, black);
-  --on-accent: #ffffff;
-  --text: #1d1d1f;
-  --muted: #6e6e73;
-  --glass: rgba(255, 255, 255, 0.55);
-  --glass-strong: rgba(255, 255, 255, 0.78);
-  --glass-hover: rgba(255, 255, 255, 0.92);
-  --hairline: rgba(0, 0, 0, 0.08);
-  --hairline-strong: rgba(0, 0, 0, 0.14);
-  --specular: rgba(255, 255, 255, 0.7);
-  --content-wash: rgba(245, 245, 247, 0.62);
-  --titlebar-fill: rgba(242, 242, 245, 0.94);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.07);
-  --danger: #ff3b30;
-  --success: #34c759;
-  --warning: #ff9f0a;
-  --radius-group: 10px;
+  --on-accent: #fff;
+  --ink: #1042ce;
+  --text: #101521;
+  --muted: #576174;
+  --rail: #eff4fb;
+  --selected: #d7e5ff;
+  --invitation: #dfeaff;
+  --glass: #f6f8fc;
+  --glass-strong: #fff;
+  --glass-hover: #eef3fb;
+  --hairline: #dfe4ed;
+  --hairline-strong: #c9d1df;
+  --specular: #ffffffb3;
+  --content-wash: #fff;
+  --titlebar-fill: #fffffff5;
+  --shadow: 0 2px 6px #132a4b0a, 0 12px 32px #132a4b26;
+  --danger: #c33442;
+  --success: #20ab4b;
+  --warning: #ce7404;
+  --radius-group: 12px;
   --radius-control: 8px;
+  --sidebar: clamp(164px, 20vw, 208px);
+  --gutter: clamp(22px, 3.45vw, 40px);
+  --title-height: clamp(68px, 11vh, 82px);
   /* Motion (design 9). One token set for Settings; the native app mirrors it
      as `enum Motion`. Other sections use var(--motion-micro, 120ms) etc. */
   --motion-instant: 0ms;                                  /* sidebar selection, page switch */
@@ -42,17 +49,22 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #3a8dff;
-    --text: #f2f2f7;
-    --muted: #98989d;
-    --glass: rgba(34, 34, 36, 0.55);
-    --glass-strong: rgba(58, 58, 62, 0.72);
-    --glass-hover: rgba(72, 72, 76, 0.82);
-    --hairline: rgba(255, 255, 255, 0.1);
-    --hairline-strong: rgba(255, 255, 255, 0.18);
-    --specular: rgba(255, 255, 255, 0.12);
-    --content-wash: rgba(24, 24, 26, 0.6);
-    --titlebar-fill: rgba(32, 32, 35, 0.94);
+    --accent: #86adff;
+    --on-accent: #101521;
+    --ink: #a5c3ff;
+    --text: #f1f4fb;
+    --muted: #b0bbcf;
+    --rail: #161e2e;
+    --selected: #273f66;
+    --invitation: #233652;
+    --glass: #1c2533;
+    --glass-strong: #222e40;
+    --glass-hover: #2d3950;
+    --hairline: #2e394c;
+    --hairline-strong: #44536b;
+    --specular: #ffffff12;
+    --content-wash: #101722;
+    --titlebar-fill: #101722f5;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.3);
     --danger: #ff453a;
     --success: #30d158;
@@ -73,130 +85,113 @@ input, textarea, select { user-select: text; -webkit-user-select: text; }
 /* Native checkboxes and radios draw in the system accent; keep custom controls on the same color. */
 input[type="checkbox"], input[type="radio"], progress { accent-color: var(--accent); }
 
-#app { display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 38px; height: 100%; }
-
-/* Sidebar: transparent so the native vibrancy shows through. */
+#app {
+  display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  background: var(--rail);
+}
+.nav, .app-footer { padding-inline: 12px; border-right: 1px solid var(--hairline); }
 .nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 48px 10px 14px;
-  border-right: 1px solid var(--hairline);
+  display: flex; flex-direction: column; gap: 2px;
+  min-height: 0; overflow-y: auto; padding-top: 34px;
 }
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 600;
-  font-size: 12px;
-  color: var(--muted);
-  padding: 0 10px 10px;
-  letter-spacing: 0.01em;
+  display: flex; align-items: center; gap: 8px; padding: 0 9px 20px;
+  font-size: 27px; font-weight: 750; line-height: 38px; letter-spacing: -0.04em;
 }
 .brand-mark {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  background-color: var(--text);
+  width: 24px; height: 24px; flex-shrink: 0; background-color: var(--text);
   -webkit-mask: url("./assets/quotation-mark.png") center / contain no-repeat;
   mask: url("./assets/quotation-mark.png") center / contain no-repeat;
 }
-.nav-item {
-  display: flex; align-items: center; gap: 9px;
-  width: 100%; text-align: left;
-  border: 0; background: transparent; color: var(--text);
-  padding: 7px 10px; border-radius: 7px; cursor: default;
-  font: inherit; font-size: 13px; font-weight: 500; line-height: 1;
+.brand svg { width: 29px; color: var(--ink); }
+.nav hr { width: 100%; height: 1px; background: var(--hairline-strong); border: none; margin: 12px 0; flex: none; }
+.nav-item, .update-details > summary {
+  display: flex; align-items: center; gap: 12px; flex: none;
+  width: 100%; text-align: left; border: 0; background: transparent; color: var(--text);
+  padding: 0 12px; border-radius: 10px; cursor: default;
+  font: inherit; font-size: 15px; font-weight: 500; min-height: 40px;
 }
-.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted); }
-.nav-item.active { background: color-mix(in srgb, var(--text) 10%, transparent); }
-.nav-item.active svg { color: var(--accent); }
-.app-footer {
-  grid-column: 1 / -1; display: flex; align-items: center; gap: 20px;
-  position: relative; z-index: 3; padding: 0 16px;
-  border-top: 1px solid var(--hairline); background: var(--content-wash);
-  font-size: 11px; color: var(--muted); min-width: 0;
+.nav-item svg, .update-details svg, .pip-icon { width: 21px; height: 21px; flex: none; }
+.nav-item.active, .update-details[open] > summary, .update-details.available > summary {
+  color: var(--ink); background: var(--selected); font-weight: 650;
 }
-.nav-updates { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.nav-update-header, .nav-update-summary { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.nav-version { display: flex; align-items: baseline; gap: 5px; flex-shrink: 0; white-space: nowrap; }
-.nav-version strong { color: var(--text); font-size: 11px; font-weight: 600; }
-.nav-version span { font-variant-numeric: tabular-nums; }
-.nav-update-state, .nav-feedback { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.nav-update-state { border-left: 1px solid var(--hairline-strong); padding-left: 10px; line-height: 1.4; }
-.nav-update-state span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nav-update-state.available { color: var(--accent); }
-.nav-update-state.error { color: var(--danger); }
-.nav-update-check {
-  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px;
-  color: var(--muted); background: transparent; cursor: default;
-}
-.nav-update-check:disabled { opacity: 0.45; }
-.nav-update-check svg { width: 14px; height: 14px; }
-.nav-update-check[aria-busy="true"] svg { animation: update-spin 1s linear infinite; }
-@keyframes update-spin { to { transform: rotate(360deg); } }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.nav-updates .btn { flex-shrink: 0; font-size: 11px; padding: 3px 9px; min-height: 24px; white-space: nowrap; }
-.nav-updates .field-hint { font-size: 12px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
-.nav-updates .field-hint:empty { display: none; }
-.nav-updates a { color: var(--accent); }
-.nav-updates progress { width: 70px; height: 5px; flex-shrink: 0; accent-color: var(--accent); }
-.update-details { flex-shrink: 0; }
-.update-details[hidden] { display: none; }
-.update-details > summary { padding: 5px 6px; border-radius: 5px; cursor: default; white-space: nowrap; }
+.nav-item:active, .update-details > summary:active { background: var(--hairline-strong); }
+.app-footer { grid-row: 2; grid-column: 1; position: relative; z-index: 6; padding-bottom: 14px; }
+.nav-updates { padding-top: 9px; border-top: 1px solid var(--hairline-strong); }
+.update-details > summary { list-style: none; min-height: 50px; padding: 6px 7px; gap: 9px; }
+.update-details > summary::-webkit-details-marker { display: none; }
 .update-details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.update-details .chev { margin-left: auto; width: 14px; }
+.update-label { flex: 1; min-width: 0; }
+.update-label small:not([hidden]):not(.sr-only) { display: block; margin-top: 3px; font-size: 12px; font-weight: 450; color: var(--muted); overflow-wrap: anywhere; }
+.update-details.available .update-label small { color: var(--ink); }
+.update-details.failed .update-label small { color: var(--danger); }
 .update-popover {
-  position: absolute; left: 16px; bottom: calc(100% + 8px); width: min(380px, calc(100vw - 32px));
-  max-height: min(320px, 60vh); overflow: auto; padding: 14px;
-  border: 1px solid var(--hairline-strong); border-radius: 10px; background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); box-shadow: var(--shadow);
+  position: absolute; left: calc(100% - 4px); bottom: 14px; width: min(350px, calc(100vw - var(--sidebar) - 16px));
+  padding: 18px; border: 1px solid var(--hairline-strong); border-radius: 16px;
+  background: var(--glass-strong); box-shadow: var(--shadow); overflow-wrap: anywhere;
 }
-.update-popover > * + * { margin-top: 10px !important; }
-.nav-updates .serve-log { margin: 0; }
-.nav-updates .serve-log pre { max-height: 180px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.nav-feedback { margin-left: auto; justify-content: flex-end; flex: 0 1 35%; white-space: nowrap; }
-.nav-feedback #save-status { overflow: hidden; text-overflow: ellipsis; }
-.nav-feedback.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.update-popover::before {
+  content: ""; position: absolute; bottom: 17px; left: -7px; width: 12px; height: 12px; transform: rotate(45deg);
+  background: inherit; border: 1px solid var(--hairline-strong); border-width: 0 0 1px 1px;
+}
+.update-popover h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -0.02em; }
+.update-version { color: var(--muted); font-size: 14px; margin: 0; }
+.update-message { margin: 12px 0 0; border-top: 1px solid var(--hairline); padding-top: 10px; line-height: 1.45; }
+.update-message p { margin: 0; }
+.update-message a { color: var(--ink); }
+#update-fallback { margin-top: 6px; user-select: text; -webkit-user-select: text; }
+.update-message pre, #status-update-result {
+  max-height: min(24vh, 180px); overflow: auto; white-space: pre-wrap; user-select: text; -webkit-user-select: text;
+}
+.update-message pre { margin: 4px 0 12px; font: inherit; }
+.update-message pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 845px) {
+  .update-details > summary { padding-inline: 4px; gap: 6px; }
+  .update-details .chev { width: 11px; }
+}
+.update-message progress { width: 100%; margin-top: 8px; }
+.update-popover .actions { margin-top: 14px; }
+.update-popover [hidden] { display: none; }
+.update-popover .actions button { flex: 1; height: 32px; font-size: 14px; font-weight: 550; }
+.nav-feedback {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; padding: 10px 16px;
+  background: var(--glass-strong); color: var(--danger); border-top: 1px solid var(--hairline);
+}
+.nav-feedback #save-status { max-height: 3.9em; line-height: 1.3; overflow: auto; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.sr-only, .nav-feedback.quiet { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .field-hint:empty { display: none; }
-.nav { min-height: 0; overflow-y: auto; }
-.nav > .nav-item { flex-shrink: 0; }
 
-/* Content column */
 .content {
-  position: relative;
-  padding: 0 32px 32px;
-  overflow: auto;
-  background: var(--content-wash);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  backdrop-filter: blur(24px) saturate(1.4);
+  grid-row: 1 / 3; grid-column: 2; position: relative;
+  padding: 0 var(--gutter) 24px; overflow: auto; background: var(--content-wash);
+  scroll-padding-top: var(--title-height);
 }
-.drag-strip { position: absolute; top: 0; left: 0; right: 0; height: 36px; }
-.section { display: none; }
-.section > *:not(h1) { max-width: 640px; }
+.drag-strip { position: absolute; top: 0; left: 0; right: 0; height: 32px; }
+.section { display: none; margin: 0 auto; max-width: 1000px; }
 .section.active { display: block; }
-/* Page title sits in the title bar, level with the traffic lights. It stays
-   put while the page scrolls under it, drags the window like a native title,
-   and gains a separator once content passes beneath, as a toolbar does. */
-h1 {
-  font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
-  margin: 0 0 12px; line-height: 20px;
+h1 { font-size: 28px; font-weight: 730; letter-spacing: -0.035em; margin: 0; line-height: 32px; }
+.section > h1:first-child, .hx-head, .status-head {
+  position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; margin: 0 calc(-1 * var(--gutter)); padding: 10px var(--gutter) 8px; min-height: var(--title-height);
 }
-.section > h1:first-child {
-  position: sticky; top: 0; z-index: 4;
-  margin: 0 -32px 2px; padding: 6px 32px 10px;
+.content.scrolled .section > h1:first-child, .content.scrolled .hx-head, .content.scrolled .status-head {
+  background: var(--titlebar-fill); box-shadow: 0 1px 0 var(--hairline);
 }
-.content.scrolled .section > h1:first-child {
-  background: var(--titlebar-fill);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow: 0 1px 0 var(--hairline);
+.lead { color: var(--muted); margin: 0 0 18px; font-size: 14px; line-height: 1.4; }
+@media (max-height: 565px) {
+  .nav { padding-top: 30px; }
+  .brand { padding-bottom: 12px; font-size: 24px; }
+  .nav-item { min-height: 36px; }
+  .nav hr { margin: 8px 0; }
+  :root { --title-height: 58px; }
 }
-.lead { color: var(--muted); margin: 0 0 22px; font-size: 13px; line-height: 1.4; }
 
 /* Group heading: sentence case, quiet. */
 .section-label {
-  font-size: 13px; font-weight: 600; color: var(--text);
-  margin: 22px 0 8px 2px;
+  font-size: 16px; font-weight: 650; color: var(--text); letter-spacing: -.015em;
+  margin: 20px 0 9px;
 }
 .section-label:first-child, .section-label-row:first-child { margin-top: 0; }
 .section-label-row {
@@ -324,7 +319,7 @@ button.btn:disabled { opacity: 0.5; }
   position: relative;
   display: inline-flex; align-items: stretch; gap: 2px;
   align-self: flex-start; width: max-content; max-width: 100%;
-  padding: 2px; height: 24px;
+  padding: 2px; height: 28px;
   border-radius: 7px;
   background: var(--glass);
   border: 1px solid var(--hairline);
@@ -355,9 +350,9 @@ button.btn:disabled { opacity: 0.5; }
   position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
   width: 13px; height: 13px; color: var(--muted); pointer-events: none;
 }
-.search input { padding-left: 28px; border-radius: 999px; }
+.search input { height: 30px; padding-left: 28px; border-radius: 999px; }
 .toolbar .btn svg { width: 12px; height: 12px; margin-right: 5px; }
-.toolbar .btn { display: inline-flex; align-items: center; flex-shrink: 0; }
+.toolbar .btn { display: inline-flex; height: 28px; font-weight: 500; align-items: center; flex-shrink: 0; }
 .command-pack-tools {
   display: flex; align-items: end; flex-wrap: wrap; gap: 10px;
   padding: 14px; margin-bottom: 12px; border: 1px solid var(--hairline);
@@ -406,14 +401,15 @@ button.btn:disabled { opacity: 0.5; }
    as you go, or a card shelf that mirrors the menu-bar order. */
 #section-commands > *:not(h1) { max-width: none; }
 .cmd-toolbar .cmd-lead { flex: 1 1 0; min-width: 0; }
+.cmd-toolbar { margin-bottom: 16px; }
+.cmd-toolbar .seg { padding: 0 16px; font-size: 13px; }
 .cmd-split {
   display: grid; grid-template-columns: clamp(164px, 30%, 210px) minmax(0, 1fr);
-  border: 1px solid var(--hairline); border-radius: 12px; background: var(--glass);
-  overflow: hidden; min-height: 440px;
+  border-block: 1px solid var(--hairline); min-height: 440px;
 }
 .cmd-source {
-  display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 10px 8px;
-  border-right: 1px solid var(--hairline); background: color-mix(in srgb, var(--glass-strong) 55%, transparent);
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px 10px 12px 0;
+  border-right: 1px solid var(--hairline);
 }
 .cmd-source .search { flex: none; margin: 0 2px 8px; }
 .cmd-source .search input { border-radius: 7px; }
@@ -421,14 +417,13 @@ button.btn:disabled { opacity: 0.5; }
 /* Row actions stay out of the way for the mouse (right-click opens a native
    menu) and appear for keyboard users on the focused row. */
 .cmd-item {
-  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 30px;
-  padding: 4px 8px; border-radius: 6px; cursor: default; outline: none;
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 38px;
+  padding: 5px 8px; border-radius: 8px; cursor: default; outline: none;
 }
 .cmd-item .cmd-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .cmd-item.draft .cmd-name { color: var(--muted); font-style: italic; }
-.cmd-item[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
-.cmd-item[aria-current="true"].draft .cmd-name { color: var(--on-accent); }
-.cmd-item[aria-current="true"] .kc { background: color-mix(in srgb, var(--on-accent) 20%, transparent); color: var(--on-accent); border-color: color-mix(in srgb, var(--on-accent) 30%, transparent); box-shadow: none; }
+.cmd-item[aria-current="true"] { background: var(--selected); color: var(--ink); font-weight: 600; }
+.cmd-item[aria-current="true"] .cmd-name { color: inherit; }
 .cmd-item:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, var(--text)); }
 .cmd-item .row-actions { display: none; gap: 2px; }
 .cmd-item:focus-visible .row-actions, .cmd-item .row-actions:focus-within { display: flex; }
@@ -447,7 +442,7 @@ button.btn:disabled { opacity: 0.5; }
 }
 .glyph-tile.lg { --tile-size: 30px; }
 .glyph-tile.sm { --tile-size: 15px; }
-.cmd-item[aria-current="true"] .glyph-tile { box-shadow: 0 0 0 1px color-mix(in srgb, var(--on-accent) 55%, transparent); }
+
 
 /* Keycaps */
 .kcs { display: inline-flex; gap: 3px; flex: none; }
@@ -461,7 +456,7 @@ button.btn:disabled { opacity: 0.5; }
 .cmd-item .kc, .cmd-card .kc { height: 18px; min-width: 0; font-size: 11px; letter-spacing: 0.02em; }
 
 /* Inline editor */
-.cmd-editor { min-width: 0; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 12px; container-type: inline-size; }
+.cmd-editor { min-width: 0; padding: 16px 0 18px 16px; display: flex; flex-direction: column; gap: 16px; container-type: inline-size; }
 /* At the 760 px minimum the Try row stacks below its label. */
 @container (max-width: 400px) {
   .ed-row.try-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -475,12 +470,12 @@ button.btn:disabled { opacity: 0.5; }
 }
 .ed-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
 .ed-row.top { align-items: start; }
-.ed-row > label, .ed-row > .ed-label { margin: 0; text-align: right; color: var(--muted); font-size: 13px; font-weight: 400; }
+.ed-row > label, .ed-row > .ed-label { margin: 0; text-align: left; color: var(--text); font-size: 13px; font-weight: 550; }
 .ed-row.top > label, .ed-row.top > .ed-label { padding-top: 5px; }
 .ed-label-line { display: flex; align-items: center; gap: 8px; min-width: 0; position: relative; }
-.ed-label-line input { flex: 1; min-width: 0; }
+.ed-label-line input { flex: 1; min-width: 0; height: 30px; font-weight: 550; font-size: 14px; }
 .glyph-btn { padding: 0; border: 0; background: none; border-radius: 7px; cursor: default; flex: none; display: grid; }
-.glyph-btn .glyph-tile { --tile-size: 24px; }
+.glyph-btn .glyph-tile { --tile-size: 30px; }
 .glyph-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .prompt-field {
   position: relative; border: 1px solid var(--hairline-strong); border-radius: var(--radius-control);
@@ -489,7 +484,7 @@ button.btn:disabled { opacity: 0.5; }
 }
 .prompt-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
 .prompt-backdrop, .prompt-field textarea {
-  margin: 0; padding: 8px 10px; font: inherit; font-size: 13px; line-height: 1.55; letter-spacing: normal;
+  margin: 0; padding: 10px 12px; font: inherit; font-size: 14px; line-height: 1.55; letter-spacing: normal;
   white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; tab-size: 4;
 }
 .prompt-backdrop { position: absolute; inset: 0; color: var(--text); pointer-events: none; overflow: hidden; }
@@ -570,8 +565,8 @@ button.tok:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px
 .cmd-shelf { display: grid; grid-template-columns: minmax(0, 1fr) clamp(170px, 34%, 216px); gap: 18px; align-items: start; }
 .cmd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; position: relative; }
 .cmd-card {
-  position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0;
-  padding: 12px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--glass-strong);
+  position: relative; display: flex; flex-direction: column; gap: 9px; min-width: 0;
+  padding: 14px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--glass);
   cursor: default; touch-action: none; outline: none;
 }
 .cmd-card:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
@@ -593,7 +588,7 @@ button.tok:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px
   border: 1.5px dashed var(--hairline-strong); background: transparent; color: var(--muted);
 }
 .cmd-card.add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.menu-preview { position: sticky; top: 44px; }
+.menu-preview { position: sticky; top: var(--title-height); }
 .menu-cap { display: flex; align-items: center; gap: 6px; margin: 0 0 8px 2px; font-size: 11px; color: var(--muted); }
 .menu-cap .brand-mark { width: 12px; height: 12px; background-color: currentColor; }
 .menu-mock {
@@ -622,10 +617,11 @@ button.tok:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px
   position: relative; min-width: 0; min-height: 96px; padding: 10px 12px; border-radius: 10px;
   border: 1px solid var(--hairline); background: var(--glass-strong); font-size: 13px; line-height: 1.5;
 }
-.try-lbl { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; margin-bottom: 4px; font-size: 11px; color: var(--muted); }
+.try-lbl { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; margin-bottom: 4px; font-size: 11px; color: var(--muted); font-weight: 550; }
 .try-lbl > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .try-lbl .btn.linkish { height: 18px; padding: 0 2px; font-size: 11px; color: var(--muted); flex: none; }
-.try-lbl .btn.linkish.run { color: var(--accent); }
+.try-lbl .btn.linkish.run { color: var(--ink); font-weight: 650; font-size: 13px; }
+.try-box:focus-within { border-color: var(--accent); }
 .try-lbl .btn.linkish svg { width: 12px; height: 12px; }
 .try-text {
   display: block; width: 100%; min-height: 48px; height: auto; padding: 0; margin: 0; resize: none;
@@ -718,7 +714,7 @@ button.icon-btn svg { width: 13px; height: 13px; }
 .models-advanced > summary { font-size: 13px; }
 .models-advanced .status-meta { margin: 0 0 14px; }
 #chatgpt-secondary-hint { margin-top: 6px; }
-.models-save { position: sticky; bottom: -32px; z-index: 2; padding: 12px; margin-top: 14px; background: var(--glass-strong); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid var(--hairline); border-radius: var(--radius-control); }
+.models-save { position: sticky; bottom: -24px; z-index: 2; padding: 12px; margin-top: 14px; background: var(--glass-strong); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid var(--hairline); border-radius: var(--radius-control); }
 .models-save .field-hint { flex: 1; min-width: 180px; }
 .models-save .command-error { flex-basis: 100%; margin: 0; max-height: 96px; overflow: auto; }
 
@@ -726,8 +722,14 @@ button.icon-btn svg { width: 13px; height: 13px; }
 /* Provider list and selected connection, within the existing Settings shell.
    Layout and rows: see #settings-b-styles. */
 #section-models > *:not(h1) { max-width: 1100px; }
-.providers-layout { display: grid; border: 1px solid var(--hairline); background: var(--glass); overflow: hidden; }
-.provider-list { border-right: 1px solid var(--hairline); background: color-mix(in srgb, var(--content-wash) 45%, transparent); }
+.providers-layout {
+  display: grid; grid-template-columns: clamp(209px, 33%, 252px) minmax(0, 1fr);
+  border-block: 1px solid var(--hairline);
+}
+.provider-list {
+  border-right: 1px solid var(--hairline); padding: 4px 10px 10px 0; align-self: start;
+  position: sticky; top: var(--title-height); max-height: calc(100vh - var(--title-height) - 8px); overflow-y: auto;
+}
 /* Small macOS switch: gray track, white knob with a soft shadow. */
 .provider-toggle { position: relative; flex-shrink: 0; width: 32px; height: 18px; padding: 0; border: 0; border-radius: 9px; background: color-mix(in srgb, var(--text) 18%, transparent); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06); cursor: default; }
 .provider-toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.06); transition: transform var(--motion-micro, 120ms); }
@@ -746,53 +748,72 @@ button.icon-btn svg { width: 13px; height: 13px; }
 .provider-detail .models-save { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: none; }
 .provider-detail .models-save .btn { margin-left: auto; }
 
-/* Status (design 3A): a readiness verdict when everything works, numbered
-   setup steps when it doesn't. Each pip opens the detail the old cards held. */
-.status-hero {
-  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center;
-  padding: 18px; margin: 0 0 14px; border-radius: 14px; border: 1px solid var(--hairline); background: var(--glass-strong);
+/* One invitation to write, then expandable rows with diagnostic controls. */
+#section-status { max-width: 860px; }
+#status-refresh {
+  display: flex; align-items: center; gap: 9px; background: transparent; color: var(--text);
+  border: 0; padding: 6px 2px; font: inherit; font-size: 15px; border-radius: 6px;
 }
-.status-mark {
-  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(circle at 30% 30%, #5be37c, #28a745);
-  box-shadow: 0 0 0 6px rgba(52, 199, 89, 0.15);
-  transition: background var(--motion-panel) var(--ease-out), box-shadow var(--motion-panel) var(--ease-out);
+#status-refresh svg { width: 24px; height: 24px; }
+#status-refresh:active { color: var(--ink); }
+#status-refresh:disabled { opacity: .55; }
+@media (min-height: 596px) {
+  #section-status { padding-top: clamp(12px, 5.6vh, 38px); }
 }
-.status-mark::before {
-  content: ""; width: 28px; height: 28px; background-color: #ffffff;
-  -webkit-mask: url("./assets/quotation-mark.png") center / contain no-repeat;
-  mask: url("./assets/quotation-mark.png") center / contain no-repeat;
+.status-hero, .setup-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) 51%; align-items: center;
+  padding: 20px 10px 24px 24px; background: var(--invitation); border-radius: 16px;
 }
-.status-mark.untested {
-  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 62%, white), var(--accent));
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 15%, transparent);
+.status-hero::after, .setup-head::after {
+  content: ""; align-self: stretch; margin: -14px 0;
+  background: url("./assets/quill.webp?inline") center / contain no-repeat;
 }
-.status-hero h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
-.status-hero h2 .sub { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
-.status-hero p { margin: 3px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
-.status-hero .kcs { margin-top: 5px; display: flex; }
-.status-pips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.status-pip { position: relative; min-width: 0; }
+.status-hero { min-height: clamp(218px, 41vh, 284px); }
+.ready-line { display: flex; align-items: center; gap: 10px; }
+.status-mark { flex: none; width: 15px; height: 15px; border-radius: 50%; background: var(--success); }
+.status-mark.untested { background: var(--warning); }
+.status-hero h2, .setup-head h2 {
+  margin: 0; font: italic 700 60px/1 "Times New Roman", Georgia, serif; letter-spacing: -.045em;
+}
+.status-hero h2 .sub { display: block; margin: 4px 0; font: 500 13px/1.3 -apple-system, sans-serif; color: var(--muted); letter-spacing: 0; }
+.status-hero p { margin: 10px 0 0; font-size: clamp(16px, 2.16vw, 20px); line-height: 1.35; letter-spacing: -.02em; }
+.status-hero .kcs { margin-top: 11px; display: flex; gap: 10px; flex-wrap: wrap; }
+.status-hero .kc {
+  font-size: 19px; height: 38px; min-width: 45px; padding: 0 18px; overflow-wrap: anywhere;
+  border: 2px solid var(--hairline); border-radius: 9px; box-shadow: 0 2px 0 var(--hairline-strong), 0 4px 7px #26376424;
+}
+.status-hero .kc:not(:last-child) { padding: 0 8px; }
+#status-try-open {
+  display: flex; align-items: center; gap: 10px; padding: 0 18px; margin-top: 26px;
+  height: 40px; font-size: 17px; font-weight: 600; border-radius: 10px;
+}
+#status-try-open svg { width: 19px; height: 19px; }
+.status-details-label { margin: 25px 0 8px; font-size: 21px; font-weight: 700; letter-spacing: -.025em; }
+.status-pip { scroll-margin: 6px; }
+.status-pip + .status-pip { border-top: 1px solid var(--hairline); }
 .pip-face {
-  display: block; width: 100%; min-width: 0; padding: 10px 12px; text-align: left; cursor: default;
-  border: 1px solid var(--hairline); border-radius: 10px; background: var(--glass-strong); color: var(--text); font: inherit;
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 0 8px; min-height: 45px;
+  text-align: left; cursor: default; font: inherit; font-size: 16px; font-weight: 450;
+  border: 0; border-radius: 7px; background: transparent; color: var(--text);
 }
-.pip-face:active, .pip-face[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 7%, var(--glass-strong)); }
-.pip-face:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.pip-face .l { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
-.pip-face .l .status-dot { width: 8px; height: 8px; }
-.pip-face .l .status-dot.off { background: var(--hairline-strong); opacity: 1; }
-.pip-face .l .chev { margin-left: auto; width: 9px; height: 9px; opacity: 0.6; transition: transform var(--motion-micro) var(--ease-out); }
-.pip-face[aria-expanded="true"] .chev { transform: rotate(180deg); }
-.pip-face .v { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pip-face:active, .pip-face[aria-expanded="true"] { color: var(--ink); }
+.pip-face .l { display: flex; align-items: center; gap: 22px; margin-right: auto; flex: none; }
+.pip-face .status-dot { width: 9px; height: 9px; box-shadow: none; }
+.pip-face .chev { flex: none; width: 15px; height: 15px; margin-left: 14px; color: var(--muted); transform: rotate(-90deg); transition: transform var(--motion-micro) var(--ease-out); }
+.pip-face[aria-expanded="true"] .chev { transform: none; }
+.pip-face .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pip-pop {
-  position: absolute; z-index: 10; top: calc(100% + 6px); left: 0; width: 352px; max-width: calc(100vw - 264px);
-  padding: 14px; border: 1px solid var(--hairline-strong); border-radius: 10px; background: var(--titlebar-fill);
-  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); box-shadow: var(--shadow);
-  animation: panel-in var(--motion-panel) var(--ease-out); transform-origin: top left;
+  padding: 16px; margin-bottom: 12px; border-radius: 12px; background: var(--glass);
+  animation: panel-in var(--motion-panel) var(--ease-out); transform-origin: top center;
 }
-.status-pip:nth-child(n+3) .pip-pop { left: auto; right: 0; transform-origin: top right; }
-.pip-pop[hidden] { display: none; }
+@media (max-height: 595px), (max-width: 820px) {
+  .status-hero { padding: 14px 8px 18px 20px; }
+  .status-hero h2 { font-size: 48px; }
+  .status-hero .kc { height: 32px; font-size: 17px; min-width: 38px; }
+  #status-try-open { margin-top: 18px; height: 36px; font-size: 15px; }
+  .status-details-label { margin: 18px 0 6px; font-size: 18px; }
+  .pip-face { min-height: 40px; font-size: 14px; }
+}
 .pip-pop .status-card-head { display: block; }
 .pip-pop .status-card-head h2 { font-size: 13px; }
 .pip-pop .status-state { display: block; margin-top: 2px; white-space: normal; font-size: 12px; }
@@ -802,19 +823,20 @@ button.icon-btn svg { width: 13px; height: 13px; }
   font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px;
   padding: 1px 5px; border-radius: 5px; border: 1px solid var(--hairline); background: var(--glass-strong); color: var(--text);
 }
-.status-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-.status-foot .field-hint { flex: 1; margin: 0; max-width: none; }
-.status-try { margin: 0 0 14px; padding: 16px; border-radius: 14px; border: 1px solid var(--hairline); background: var(--glass); animation: panel-in var(--motion-panel) var(--ease-out); }
+.status-try { margin: 14px 0 0; padding: 16px; border-radius: 14px; background: var(--glass); animation: panel-in var(--motion-panel) var(--ease-out); }
 .status-try[hidden] { display: none; }
 
-.setup-head h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
-.setup-head p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
-.setup-progress { height: 4px; margin: 10px 0 14px; border-radius: 99px; background: var(--hairline-strong); overflow: hidden; }
+.setup-head { padding: 14px 20px; grid-template-columns: 1fr 124px; }
+.setup-head::after { margin: -8px 0; }
+.setup-steps + .status-details-label { margin-top: 14px; }
+.setup-head h2 { font-size: clamp(30px, 4vw, 38px); }
+.setup-head p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.setup-progress { height: 4px; margin: 10px 0; border-radius: 99px; background: var(--hairline); overflow: hidden; }
 .setup-progress i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width var(--motion-spring) var(--ease-spring); }
-.setup-steps { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.setup-steps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .setup-step {
   display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center;
-  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--glass-strong);
+  padding: 9px 14px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--glass-strong);
   transition: opacity var(--motion-panel) var(--ease-out), box-shadow var(--motion-panel) var(--ease-out);
 }
 .setup-step .n {
@@ -824,13 +846,13 @@ button.icon-btn svg { width: 13px; height: 13px; }
 .setup-step.done .n { background: var(--success); color: #fff; }
 .setup-step.now { box-shadow: 0 0 0 2px var(--accent); border-color: transparent; }
 .setup-step.now .n { background: var(--accent); color: var(--on-accent); }
-.setup-step.later { opacity: 0.55; }
+.setup-step.later { background: var(--glass); }
 .setup-step b { display: block; font-size: 13.5px; font-weight: 600; }
 .setup-step .d { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); line-height: 1.4; }
 .setup-step .state { font-size: 12px; color: var(--muted); }
-.status-details-label { margin: 0 0 8px 2px; font-size: 13px; font-weight: 600; }
 
-/* Status details (inside each pip's popover). */
+
+/* Status details */
 .status-toolbar {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
   margin: 0 0 16px;
@@ -973,14 +995,12 @@ input[type="checkbox"].switch:focus-visible { outline: 2px solid var(--accent); 
 .group-row label.row-text { margin: 0; font-size: 13px; font-weight: 400; }
 
 /* Providers: grouped source list beside the selected connection. */
-.providers-layout { grid-template-columns: 248px minmax(0, 1fr); border-radius: 12px; min-height: 0; }
-.provider-list { padding: 4px 8px 10px; }
 .provider-group-label { font-size: 11px; font-weight: 600; color: var(--muted); padding: 10px 10px 4px; }
 .provider-list .provider-choice {
   display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: "logo name name" "logo line pill"; gap: 0 9px; align-items: center;
   padding: 7px 8px; margin: 0 0 1px; border-radius: 8px; border: 1px solid transparent;
 }
-.provider-list .provider-choice[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 6%, transparent); border-color: var(--hairline-strong); }
+.provider-list .provider-choice[aria-pressed="true"] { background: var(--selected); color: var(--ink); }
 .provider-list .provider-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 .provider-logo {
   width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0;
@@ -996,10 +1016,10 @@ input[type="checkbox"].switch:focus-visible { outline: 2px solid var(--accent); 
 .provider-line span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .provider-line .status-dot, .provider-hero .status-dot { width: 7px; height: 7px; box-shadow: none; }
 .provider-in-use {
-  font-size: 10.5px; font-weight: 700; color: var(--accent); white-space: nowrap;
+  font-size: 10.5px; font-weight: 700; color: var(--ink); white-space: nowrap;
   background: color-mix(in srgb, var(--accent) 13%, transparent); border-radius: 999px; padding: 2px 7px;
 }
-.provider-detail { padding: 16px 18px 0; display: flex; flex-direction: column; gap: 12px; container-type: inline-size; }
+.provider-detail { padding: 16px 0 0 18px; display: flex; flex-direction: column; gap: 12px; container-type: inline-size; }
 .provider-detail > .panel, .provider-detail > #models-connections > .panel, .provider-detail > #models-connections > div > .panel { margin: 0; }
 .provider-hero { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .provider-hero .provider-logo { width: 44px; height: 44px; border-radius: 12px; font-size: 19px; }
@@ -1011,7 +1031,7 @@ input[type="checkbox"].switch:focus-visible { outline: 2px solid var(--accent); 
 .provider-hero .btn { flex-shrink: 0; }
 #provider-test-result { margin: -4px 0 0; }
 .provider-health { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.health-tile { background: var(--glass-strong); border: 1px solid var(--hairline); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.health-tile { background: var(--glass); border-radius: 10px; padding: 10px; min-width: 0; }
 .health-tile .l { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .health-tile .v small { font-size: 12px; font-weight: 500; color: var(--muted); }
 .health-tile .v { font-size: 15px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1049,38 +1069,29 @@ input[type="checkbox"].switch:focus-visible { outline: 2px solid var(--accent); 
 .key-stored[hidden] { display: none; }
 .provider-enabled-row { padding: 0 12px; }
 .provider-note { margin: -2px 2px 0; }
-.provider-detail .models-save { margin: 0 -18px; border-radius: 0; border-width: 1px 0 0; bottom: -32px; padding: 10px 18px; }
+#models-connections { display: grid; gap: 12px; }
+.provider-detail .models-save { margin: 0; border-radius: 0; border-width: 1px 0 0; padding: 12px 0; background: var(--content-wash); }
+.provider-detail .models-save .btn { min-height: 30px; }
 .provider-detail .models-save .field-hint { flex: 1; min-width: 120px; margin: 0; font-size: 11.5px; }
 #save-models.in-use { background: transparent; color: var(--accent); border-color: transparent; box-shadow: none; font-weight: 500; }
 #save-models.in-use:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* History: search in the title row, filter chips, day groups, inline diffs. */
-.hx-head {
-  position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin: 0 -32px 2px; padding: 4px 32px 8px; max-width: none !important;
-}
-.hx-head h1 { margin: 0; }
-.content.scrolled .hx-head {
-  background: var(--titlebar-fill);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow: 0 1px 0 var(--hairline);
-}
 .hx-head .search { flex: 0 1 210px; }
 .hx-head .search input { border-radius: 7px; }
 #section-history .lead { margin-bottom: 12px; }
 .hx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
 .hx-chip {
-  height: 22px; padding: 0 10px; border-radius: 999px; font: inherit; font-size: 12px; cursor: default;
+  height: 28px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; cursor: default;
   border: 1px solid var(--hairline-strong); background: var(--glass-strong); color: var(--text); white-space: nowrap;
 }
 .hx-chip .n { color: var(--muted); margin-left: 3px; font-variant-numeric: tabular-nums; }
-.hx-chip[aria-pressed="true"] { background: var(--text); border-color: transparent; color: #ffffff; }
-.hx-chip[aria-pressed="true"] .n { color: inherit; opacity: 0.75; }
-@media (prefers-color-scheme: dark) { .hx-chip[aria-pressed="true"] { color: #1d1d1f; } }
-.hx-day { font-size: 11.5px; font-weight: 600; color: var(--muted); margin: 14px 2px 6px; }
+.hx-chip[aria-pressed="true"] { background: var(--selected); border-color: transparent; color: var(--ink); font-weight: 600; }
+.hx-chip[aria-pressed="true"] .n { color: inherit; }
+.hx-day { font-size: 14px; font-weight: 650; margin: 20px 0 0; }
 #history-list { padding: 0; background: none; border: 0; }
-.hx-group { background: var(--glass); border: 1px solid var(--hairline); border-radius: var(--radius-group); }
-#history-list .hist-item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 11px 14px; margin: 0; border-top: 1px solid var(--hairline); }
+.hx-group { border-bottom: 1px solid var(--hairline); }
+#history-list .hist-item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px 2px; margin: 0; border-top: 1px solid var(--hairline); }
 #history-list .hist-item:first-child { border-top: 0; }
 .hx-ic { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
 #history-list .hist-main { min-width: 0; }
@@ -1089,7 +1100,7 @@ h3.hx-meta { margin: 0; font-weight: 400; }
 .hx-meta b { color: var(--text); font-size: 13px; font-weight: 600; }
 #history-list .hist-item .badge { height: auto; min-height: 18px; padding: 1px 6px; border-radius: 5px; font-weight: 600; line-height: 1.35; }
 #history-list .hist-item .badge.neutral { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--muted); }
-.hx-text { margin: 3px 0 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.hx-text { margin: 4px 0 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
 .hx-text del { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 80%, transparent); }
 .hx-text ins { text-decoration: none; background: color-mix(in srgb, var(--success) 22%, transparent); border-radius: 3px; padding: 0 2px; }
 .hx-text del + ins { margin-left: 3px; }
@@ -1115,14 +1126,15 @@ h3.hx-meta { margin: 0; font-weight: 400; }
 .hx-foot .field-hint { flex: 1; margin: 0; max-width: none; }
 
 /* Usage: tiles, daily bars, provider share, and the Writing Receipt. */
-.ux-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 10px; }
-.ux-tile { background: var(--glass-strong); border: 1px solid var(--hairline); border-radius: 10px; padding: 12px 14px; min-width: 0; }
-.ux-tile .l { font-size: 11.5px; color: var(--muted); }
-.ux-tile .v { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; line-height: 1.2; }
+.ux-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--invitation); padding: 18px 0; margin-bottom: 20px; border-radius: 14px; }
+.ux-tile + .ux-tile { border-left: 1px solid var(--hairline-strong); }
+.ux-tile { padding: 0 16px; min-width: 0; }
+.ux-tile .l { font-size: 13px; font-weight: 550; }
+.ux-tile .v { font-size: 31px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; line-height: 1.2; }
 .ux-tile .s { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
-.ux-chart { background: var(--glass-strong); border: 1px solid var(--hairline); border-radius: 10px; padding: 12px 14px 12px; }
+.ux-chart { padding: 4px 0 20px; border-bottom: 1px solid var(--hairline); }
 .ux-chart-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
-.ux-chart-head b { font-weight: 600; font-size: 12.5px; }
+.ux-chart-head b { font-weight: 650; font-size: 16px; }
 .ux-chart-head span { color: var(--muted); }
 .ux-bars { display: flex; gap: 3px; align-items: flex-end; height: 120px; margin-top: 10px; }
 .ux-bars i { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; }
@@ -1212,6 +1224,17 @@ body.sheet-open .content { overflow: hidden; }
 .receipt-sheet .sheet-foot .field-hint { margin: 0; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .receipt-sheet .sheet-foot .spacer { display: none; }
 
+#section-general, #section-limits, #section-usage { max-width: 820px; }
+#section-general .panel, #section-limits .panel:not(.ruler-panel) {
+  background: transparent; border: none; border-bottom: 1px solid var(--hairline); padding: 0 0 8px; border-radius: 0;
+}
+#section-general .form-row { grid-template-columns: 26% minmax(0, 1fr); padding-block: 5px 12px; }
+#section-general .section-label { margin-top: 18px; }
+#section-general .field-hint, .group-row .row-text span { font-size: 12.5px; }
+#section-general .keycap-recorder { height: 40px; background: var(--glass); }
+#section-general .form-row > label, .group-row .row-text strong { font-size: 14px; }
+#section-general .group-row { padding: 4px 0 10px; }
+
 /* General: keycap recorder, language combo box, app chips. */
 .keycap-recorder {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -1239,9 +1262,9 @@ body.sheet-open .content { overflow: hidden; }
 .recorder-hint.saved { color: var(--success); }
 .recorder-hint.conflict { color: color-mix(in srgb, var(--warning) 75%, var(--text)); }
 .lang-combo { position: relative; width: 260px; max-width: 100%; }
-.lang-combo input { padding-right: 52px; }
-.lang-combo .lang-code { position: absolute; right: 24px; top: 0; height: 24px; display: flex; align-items: center; font-size: 11.5px; color: var(--muted); pointer-events: none; }
-.lang-combo .lang-chevron { position: absolute; right: 7px; top: 6px; width: 12px; height: 12px; color: var(--muted); pointer-events: none; }
+.lang-combo input { height: 32px; padding-right: 52px; }
+.lang-combo .lang-code { position: absolute; right: 24px; top: 0; height: 32px; display: flex; align-items: center; font-size: 11.5px; color: var(--muted); pointer-events: none; }
+.lang-combo .lang-chevron { position: absolute; right: 7px; top: 10px; width: 12px; height: 12px; color: var(--muted); pointer-events: none; }
 .lang-list {
   position: absolute; z-index: 6; left: 0; top: calc(100% + 4px); width: 100%; min-width: 220px; max-height: 236px; overflow: auto;
   margin: 0; padding: 5px; list-style: none; border-radius: 10px; background: var(--menu-fill);
@@ -1269,15 +1292,15 @@ body.sheet-open .content { overflow: hidden; }
 .ruler-panel { padding: 14px 16px 16px; }
 .ruler-panel .ruler-title { display: flex; align-items: baseline; gap: 6px; font-weight: 600; margin: 0; }
 .ruler-panel .ruler-title span { color: var(--muted); font-weight: 400; font-size: 12px; }
-.ruler { position: relative; height: 58px; margin: 40px 14px 4px; touch-action: none; }
+.ruler { position: relative; height: 67px; margin: 40px 14px 4px; touch-action: none; }
 .ruler-track {
   position: absolute; left: 0; right: 0; top: 22px; height: 8px; border-radius: 999px; opacity: 0.85;
   background: linear-gradient(90deg, var(--success) 0%, var(--success) var(--a), #ffd60a var(--a), var(--warning) var(--b), var(--danger) var(--b), var(--danger) var(--c), var(--hairline-strong) var(--c));
 }
 .ruler-inf { position: absolute; left: 88.5%; right: -6px; top: 16px; height: 20px; border-radius: 10px; border: 1px dashed var(--hairline-strong); }
-.ruler-tick { position: absolute; top: 34px; font-size: 10.5px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+.ruler-tick { position: absolute; top: 44px; font-size: 10.5px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
 .ruler-tick::before { content: ""; position: absolute; left: 50%; top: -4px; width: 1px; height: 4px; background: var(--hairline-strong); }
-.ruler-tick.inf { font-size: 13px; top: 32px; }
+.ruler-tick.inf { font-size: 13px; top: 42px; }
 .ruler-tick.inf::before { display: none; }
 .ruler-marker {
   position: absolute; top: 13px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; z-index: 2;
@@ -1294,46 +1317,86 @@ body.sheet-open .content { overflow: hidden; }
 .ruler-label small { font-weight: 400; color: var(--muted); font-size: 11px; }
 .ruler-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .ruler-legend > div { font-size: 12px; color: var(--muted); line-height: 1.4; min-width: 0; gap: 2px; }
-.ruler-legend b { color: var(--text); display: block; font-size: 12.5px; font-weight: 600; }
+.ruler-legend b { color: var(--text); display: block; font-size: 14px; font-weight: 600; }
 .ruler-legend .limit-exact { display: flex; align-items: center; gap: 6px; margin-top: auto !important; padding-top: 6px; color: var(--muted); }
-.ruler-legend .limit-exact input { width: 92px; max-width: 100%; }
+.ruler-legend .limit-exact input { width: 98px; height: 30px; max-width: 100%; }
 .ruler-legend .field-error { margin-top: 4px; }
 #section-limits .limits-actions { margin-top: 14px; }
+
+/* Reflow the panes if WebKit zoom leaves less than the native minimum. */
+@media (max-width: 735px) {
+  :root { --sidebar: 62px; --gutter: 16px; --title-height: 58px; }
+  .brand, .nav-item { font-size: 0; gap: 0; padding: 0; justify-content: center; }
+  .brand { padding-bottom: 16px; }
+  .nav, .app-footer { padding-inline: 9px; }
+  .update-details > summary { justify-content: center; }
+  .update-details .chev { display: none; }
+  .update-label { position: absolute; clip-path: inset(50%); width: 1px; }
+  .nav-updates .failed > summary { color: var(--danger); }
+  #section-status { padding-top: 0; }
+  .status-hero { grid-template-columns: minmax(0, 1fr) 42%; }
+  .pip-face { padding-inline: 2px; gap: 7px; }
+  .pip-face .l { gap: 8px; }
+  .pip-face .chev { margin-left: 0; }
+  .providers-layout, .cmd-split, .cmd-shelf { grid-template-columns: minmax(0, 1fr); }
+  .provider-list, .cmd-source { position: static; border: 0; padding-right: 0; max-height: 195px; overflow: auto; }
+  .provider-detail, .cmd-editor { border-top: 1px solid var(--hairline); padding-left: 0; }
+}
+@media (max-width: 530px) {
+  .status-hero, .setup-head { display: block; position: relative; padding: 16px; min-height: 0; }
+  .status-hero::after { position: absolute; right: 8px; top: 14px; width: 32%; height: 60px; margin: 0; }
+  .status-hero h2 { font-size: 39px; max-width: 148px; }
+  .status-hero .kc { padding: 0 10px; }
+  .pip-face .l { flex-shrink: 1; }
+  .pip-face .v { min-width: 0; }
+  .setup-step { grid-template-columns: 24px 1fr; }
+  .setup-step .btn { grid-column: 2; justify-self: start; }
+  #section-general .form-row, .try-grid, .ruler-legend, .ed-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ux-tile { padding-inline: 6px; overflow-wrap: anywhere; }
+  .ux-tile .v { font-size: 22px; }
+  .hx-foot, .update-popover .actions { flex-wrap: wrap; }
+  #history-list .hist-item { grid-template-columns: 26px minmax(0, 1fr); }
+  #history-list .hist-item > :last-child { grid-column: 2; }
+  .ruler-label small { display: none; }
+}
   </style>
 </head>
 <body>
   <div id="app">
     <aside class="nav" data-tauri-drag-region aria-label="Settings sections">
       <div class="brand" data-tauri-drag-region>
-        <span class="brand-mark" aria-hidden="true" data-tauri-drag-region></span>
-        Selara
+        <svg viewBox="0 0 32 24" fill="currentColor" aria-hidden="true" data-tauri-drag-region>
+          <path id="quote" d="M14 1C6.2 1.4 1 7.8 1 15.4A7 7 0 1 0 8 9.2c.7-2 2.9-4.1 6-4.8Z"/>
+          <use href="#quote" x="16"/>
+        </svg>Selara
       </div>
-      <button class="nav-item active" data-section="status">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8.5h2.6l1.6-4.2 2.6 8 1.8-5.6 1 1.8h3.4"/></svg>
+      <button class="nav-item" data-section="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12h5l3-10 6 20 3-10h5"/></svg>
         Status
       </button>
-      <button class="nav-item" data-section="general">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/><circle cx="5.5" cy="4.5" r="1.6" fill="var(--glass-strong)"/><circle cx="10.5" cy="8" r="1.6" fill="var(--glass-strong)"/><circle cx="6.5" cy="11.5" r="1.6" fill="var(--glass-strong)"/></svg>
-        General
-      </button>
-      <button class="nav-item" data-section="models">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="2"/><rect x="6" y="6" width="4" height="4" rx="1"/><path d="M6 1.5v2M10 1.5v2M6 12.5v2M10 12.5v2M1.5 6h2M1.5 10h2M12.5 6h2M12.5 10h2"/></svg>
-        Providers
-      </button>
       <button class="nav-item" data-section="commands">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><path d="M5 6l2.5 2L5 10M8.5 10h3"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
         Commands
       </button>
       <button class="nav-item" data-section="history">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2 2.5v2.6h2.6"/><path d="M8 5v3.2l2.2 1.3"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11a10 10 0 1 1 3 8M1 8l1 4 4-2M12 6v6l4 2"/></svg>
         History
       </button>
       <button class="nav-item" data-section="usage">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2v12h12M5 10V7M8.5 10V4M12 10V6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21v-7h3v7M10.5 21V8h3v13M18 21V3h3v18"/></svg>
         Usage
       </button>
+      <hr>
+      <button class="nav-item" data-section="general">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-.6 2.5-2 .9L5 4 2.5 7l1.6 2-.7 2H1.5v3l2.4.6.9 1.9L3.5 19l2.6 2 2.1-1.5 1.9.6.5 2h3l.6-2.2 1.9-.8 2.2 1.3 2.5-2.6-1.4-2.1.7-2 2.4-.6v-3l-2.5-.6-.8-1.9 1.1-2.2L18 3l-2.2 1.5-1.8-.6L13.5 2z"/><circle cx="12" cy="12" r="3.5"/></svg>
+        General
+      </button>
+      <button class="nav-item" data-section="models">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5m8-5v5M5 8h14v4a7 7 0 0 1-14 0zM12 19v3"/></svg>
+        Providers
+      </button>
       <button class="nav-item" data-section="limits">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 11.5a5.5 5.5 0 1 1 11 0"/><path d="M8 11.5l2.6-3.6"/><circle cx="8" cy="11.5" r="1" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h12m4 0h4M2 12h4m4 0h12M2 19h11m4 0h5"/><circle cx="16" cy="5" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="19" r="2"/></svg>
         Limits
       </button>
     </aside>
@@ -1350,10 +1413,32 @@ body.sheet-open .content { overflow: hidden; }
       <section id="section-usage" class="section"></section>
       <section id="section-limits" class="section"></section>
     </main>
-      <footer class="app-footer" aria-label="Application status">
-        <div class="nav-updates" id="status-updates" role="region" aria-label="App updates"></div>
-        <div class="nav-feedback quiet" role="status"><span class="status-dot" id="save-dot" aria-hidden="true"></span><span id="save-status">Starting…</span></div>
-      </footer>
+    <footer class="app-footer" aria-label="Application status">
+      <div class="nav-updates" id="status-updates" role="region" aria-label="App updates">
+        <details class="update-details" id="update-details">
+          <summary id="update-details-toggle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M12 6v11m-4-4 4 4 4-4"/></svg>
+            <span class="update-label">Updates<small id="app-version"></small><small id="status-updates-state" role="status"></small></span>
+            <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 2 6 6-6 6"/></svg>
+          </summary>
+          <div class="update-popover">
+            <h2 id="update-title"></h2>
+            <p class="update-version"></p>
+            <div class="update-message">
+              <div id="update-notes" hidden><strong>Release notes</strong><pre tabindex="0"></pre></div>
+              <p id="status-update-result"></p>
+              <progress id="status-update-progress" aria-label="Downloading update" hidden></progress>
+              <p id="update-fallback" hidden>You can also install the DMG from <a href="https://github.com/snowopsdev/selara/releases/latest" target="_blank" rel="noreferrer">GitHub releases</a>.</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn secondary" id="status-check-update">Check for updates</button>
+              <button type="button" class="btn" id="status-install-update" hidden>Install and restart</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </footer>
+    <div class="nav-feedback quiet" role="status"><span class="status-dot" id="save-dot" aria-hidden="true"></span><span id="save-status">Starting…</span></div>
   </div>
   <script>
 (function () {
@@ -1637,7 +1722,7 @@ body.sheet-open .content { overflow: hidden; }
     const isError = severity === "error" || (severity !== "info" && BAD_STATUS.test(text));
     statusEl().textContent = text;
     statusEl().title = text;
-    // The footer stays quiet for routine progress and success; VoiceOver still
+    // The status region stays quiet for routine progress and success; VoiceOver still
     // hears them through the status region. Problems stay on screen.
     const feedback = statusEl().closest(".nav-feedback");
     if (feedback) feedback.classList.toggle("quiet", !isError);
@@ -1778,10 +1863,11 @@ body.sheet-open .content { overflow: hidden; }
     return fn(cmd, args);
   }
 
+  const sectionButtons = Array.from(document.querySelectorAll(".nav-item"));
   function showSection(id) {
     // Source-list selection: one tab stop on the current page, the rest
     // reached with the arrow keys.
-    document.querySelectorAll(".nav-item").forEach((b) => {
+    sectionButtons.forEach((b) => {
       const current = b.dataset.section === id;
       b.classList.toggle("active", current);
       b.tabIndex = current ? 0 : -1;
@@ -1809,7 +1895,7 @@ body.sheet-open .content { overflow: hidden; }
   }, { passive: true });
 
   $(".nav").addEventListener("keydown", (ev) => {
-    const items = Array.from(document.querySelectorAll(".nav-item"));
+    const items = sectionButtons;
     const index = items.indexOf(document.activeElement);
     if (index < 0) return;
     const target = { ArrowDown: items[Math.min(index + 1, items.length - 1)], ArrowUp: items[Math.max(index - 1, 0)], Home: items[0], End: items[items.length - 1] }[ev.key];
@@ -1820,7 +1906,19 @@ body.sheet-open .content { overflow: hidden; }
     target.click();
   });
 
-  document.querySelectorAll(".nav-item").forEach((btn) => {
+  document.addEventListener("keydown", (event) => {
+    if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.defaultPrevented ||
+        shortcutRecording || generalRecording || document.body.classList.contains("sheet-open")) return;
+    const target = sectionButtons[Number(event.key) - 1];
+    if (!target) return;
+    event.preventDefault();
+    target.focus();
+    target.click();
+  });
+
+  sectionButtons.forEach((btn, index) => {
+    btn.title = btn.textContent.trim() + "  ⌘" + (index + 1);
+    btn.setAttribute("aria-keyshortcuts", "Meta+" + (index + 1));
     btn.addEventListener("click", async () => {
       stopShortcutRecording();
       stopGeneralRecording("idle");
@@ -1835,9 +1933,7 @@ body.sheet-open .content { overflow: hidden; }
     });
   });
 
-  // Status tab: is `serve` running, is Accessibility granted, can the
-  // provider be reached, and which shortcuts are live. Read-only apart from
-  // the two buttons; editing happens in the other tabs.
+  // Status summarizes the background service, permissions, provider and shortcuts.
   let serveStatus = null;
   let supervisor = null;
   let serveLogLines = [];
@@ -1878,51 +1974,56 @@ body.sheet-open .content { overflow: hidden; }
     return "unknown";
   }
 
+  // Read the native cache independently of account and config loading. A slow
+  // cache response must never roll back a newer event or an install in progress.
+  async function loadUpdates() {
+    const [version, stored] = await Promise.all([
+      invoke("app_version").catch(() => ""),
+      invoke("update_status").catch(() => null),
+    ]);
+    appVersion = String(version || "");
+    if (stored && !updateStatus) updateStatus = stored;
+    renderUpdates();
+  }
+
+  // Startup, tray restarts and manual refreshes share one read. A service
+  // event during a read invalidates it and schedules one more pass.
+  let statusInFlight = null;
+  let statusQueued = false;
+  function refreshStatus() {
+    if (statusInFlight) statusQueued = true;
+    else statusInFlight = readLatestStatus();
+    return statusInFlight;
+  }
+
+  async function readLatestStatus() {
+    try {
+      do {
+        statusQueued = false;
+        await refreshStatusData();
+      } while (statusQueued);
+      renderStatus();
+    } finally {
+      statusInFlight = null;
+    }
+  }
+
   async function refreshStatusData() {
-    try {
-      codexRuntimeVersion = String(await invoke("bundled_codex_version") || "");
-    } catch (_) { codexRuntimeVersion = ""; }
-    try {
-      appVersion = String(await invoke("app_version") || "");
-    } catch (_) {
-      appVersion = "";
-    }
-    try {
-      // Rust keeps the last check's result. A webview reload, or a background
-      // check that landed before the listener was bound, would otherwise leave
-      // the card saying "Not checked" until the next daily run.
-      const stored = await invoke("update_status");
-      if (stored) updateStatus = stored;
-    } catch (_) {
-      // An older build without the command: the event listener still works.
-    }
-    try {
-      serveStatus = await invoke("serve_status");
-    } catch (e) {
-      serveStatus = { running: false, pid: null, pidfile: "", error: String(e) };
-    }
-    try {
-      supervisor = await invoke("serve_supervisor_status");
-    } catch (_) {
-      supervisor = null;
-    }
-    try {
-      serveLogLines = await invoke("serve_log");
-      if (!Array.isArray(serveLogLines)) serveLogLines = [];
-    } catch (_) {
-      serveLogLines = [];
-    }
-    try {
-      const trust = await invoke("accessibility_status");
-      axTrust = normalizeAxTrust(trust);
-    } catch (_) {
-      axTrust = "unknown";
-    }
-    try {
-      statusKeySource = String(await invoke("api_key_source") || "none");
-    } catch (_) {
-      statusKeySource = "unknown";
-    }
+    const [runtime, service, managed, log, trust, keySource] = await Promise.all([
+      invoke("bundled_codex_version").catch(() => ""),
+      invoke("serve_status").catch((e) => ({ running: false, pid: null, pidfile: "", error: String(e) })),
+      invoke("serve_supervisor_status").catch(() => null),
+      invoke("serve_log").catch(() => []),
+      invoke("accessibility_status").catch(() => "unknown"),
+      invoke("api_key_source").catch(() => "unknown"),
+    ]);
+    if (statusQueued) return;
+    codexRuntimeVersion = String(runtime || "");
+    serveStatus = service;
+    supervisor = managed;
+    serveLogLines = Array.isArray(log) ? log : [];
+    axTrust = normalizeAxTrust(trust);
+    statusKeySource = String(keySource || "none");
     // "Ready" must be honest: once everything else is in place, look for a
     // recorded request through the active provider before showing green.
     if (statusReadiness().ready) await refreshStatusUsage();
@@ -2355,31 +2456,13 @@ body.sheet-open .content { overflow: hidden; }
     };
   }
 
-  // The supervisor emits "serve-changed" whenever serve starts, stops, exits or
-  // is restarted automatically after a crash — which happens from the tray menu
-  // and from the crash-loop guard, not just from the Status buttons. Without a
-  // listener an open Status tab keeps showing whatever it last read until the
-  // user presses Refresh.
-  let serveChangedPending = false;
-  async function onServeChanged() {
-    // Coalesce a burst (stop + start of a restart arrive back to back).
-    if (serveChangedPending) return;
-    serveChangedPending = true;
-    try {
-      await refreshStatusData();
-      renderStatus();
-    } finally {
-      serveChangedPending = false;
-    }
-  }
-
   async function listenForServeChanges() {
     const g = window.__TAURI__;
     const listen =
       g && g.event && typeof g.event.listen === "function" ? g.event.listen.bind(g.event) : null;
     if (!listen) return;
     try {
-      await listen("serve-changed", onServeChanged);
+      await listen("serve-changed", refreshStatus);
     } catch (e) {
       console.warn("serve-changed listener unavailable:", e);
     }
@@ -2406,78 +2489,111 @@ body.sheet-open .content { overflow: hidden; }
     );
   }
 
-  // Updates stay accessible from every tab without rebuilding settings drafts.
+  // The disclosure stays mounted while the tray, manual checks and installer
+  // report state. Progress must not reset focus, scroll or the open disclosure.
+  const updateDetails = $("#update-details");
+  const checkButton = $("#status-check-update");
+  const installButton = $("#status-install-update");
+  $("#update-fallback a").onclick = async (event) => {
+    if (!window.__TAURI_INTERNALS__) return;
+    event.preventDefault();
+    try {
+      await invoke("plugin:shell|open", { path: event.currentTarget.href });
+    } catch (_) {
+      $("#update-fallback").textContent = "Download the DMG at github.com/snowopsdev/selara/releases/latest";
+    }
+  };
+  checkButton.onclick = checkForUpdates;
+  installButton.onclick = installUpdate;
   function renderUpdates() {
     const up = updateStatus || {};
-    const upAvailable = up.state === "available";
-    const upBusy = updateCheckPending || updateInstallPending || ["downloading", "waiting", "installing"].includes(up.state);
-    const checkLabel = updateCheckPending ? "Checking…" : (up.state === "error" ? "Retry" : "Check for updates");
-    const upState = updateCheckPending ? "Checking…" : ({ available: "v" + up.version + " available", up_to_date: "Up to date", error: "Check failed", downloading: "Downloading…", waiting: "Waiting…", installing: "Installing…", unconfigured: "Not configured" }[up.state] || "Not checked");
-    const downloaded = Number(up.downloaded);
-    const total = Number(up.total);
-    const hasProgress = up.state === "downloading" && Number.isFinite(downloaded) && downloaded >= 0;
-    const progressText = hasProgress
-      ? (Number.isFinite(total) && total > 0
-        ? "Downloaded " + fmtBytes(downloaded) + " of " + fmtBytes(total) + "."
-        : "Downloaded " + fmtBytes(downloaded) + ".")
-      : "";
-    const upResult = up.state === "waiting"
-      ? "Finishing active work before restarting Selara."
-      : (up.state === "installing" ? "Installing the update. Selara will restart when it is ready."
-        : (up.state === "error" ? String(up.message || "Update check failed.")
-          : "Automatic updates are unavailable for this build."));
-    const retryHelp = up.state === "error"
-      ? "<p class=\"field-hint error\">Retry, or install the DMG from <a href=\"https://github.com/snowopsdev/selara/releases/latest\" target=\"_blank\" rel=\"noreferrer\">GitHub releases</a>.</p>"
-      : "";
-    const progress = hasProgress
-      ? (Number.isFinite(total) && total > 0
-        ? "<progress id=\"status-update-progress\" max=\"" + total + "\" value=\"" + downloaded + "\" aria-label=\"Downloading update\"></progress>"
-        : "<progress id=\"status-update-progress\" aria-label=\"Downloading update\"></progress>")
-      : "";
-    const detail = ["error", "unconfigured", "waiting", "installing"].includes(up.state)
-      ? upResult : (hasProgress ? progressText : "");
-    const focusedId = document.activeElement && document.activeElement.id;
-    const notesOpen = !!$("#status-updates .serve-log[open]");
-    const detailsOpen = !!$("#update-details[open]");
-    const hasDetails = !!detail || (upAvailable && !!up.notes);
-    $("#status-updates").innerHTML =
-      '<div class="nav-update-header"><div class="nav-update-summary"><div class="nav-version"><strong>Selara</strong><span id="app-version">' + escapeHtml(appVersion ? "v" + appVersion : "Version unavailable") + '</span></div>' +
-      '<div class="nav-update-state' + (up.state === "error" ? ' error' : (upAvailable ? ' available' : '')) + '" role="status"><span id="status-updates-state">' + escapeHtml(upState) + '</span></div></div>' +
-      '<button type="button" class="nav-update-check" id="status-check-update" title="' + checkLabel + '" aria-busy="' + updateCheckPending + '"' + (upBusy ? " disabled" : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 17.9 17"/></svg><span class="sr-only">' + checkLabel + '</span></button></div>' +
-      (upAvailable ? '<button type="button" class="btn" id="status-install-update"' + (upBusy ? " disabled" : "") + '>Install and restart</button>' : '') +
-      progress + '<details class="update-details" id="update-details"' + (hasDetails ? '' : ' hidden') + (detailsOpen ? ' open' : '') + '><summary id="update-details-toggle">Details</summary><div class="update-popover">' +
-      '<p class="field-hint' + (up.state === "error" ? " error" : "") + '" id="status-update-result" role="status">' + escapeHtml(detail) + '</p>' + retryHelp +
-      (upAvailable && up.notes ? '<details class="serve-log"' + (notesOpen ? ' open' : '') + '><summary>Release notes</summary><pre>' + escapeHtml(String(up.notes)) + '</pre></details>' : '') + '</div></details>';
-    $("#status-check-update").onclick = checkForUpdates;
-    const install = $("#status-install-update");
-    if (install) install.onclick = installUpdate;
-    if (focusedId && ["status-check-update", "status-install-update", "update-details-toggle"].includes(focusedId)) {
-      const control = document.getElementById(focusedId);
-      if (control && !control.disabled) control.focus();
-    }
+    const installing = ["downloading", "waiting", "installing"].includes(up.state);
+    const checking = updateCheckPending && !installing;
+    const state = checking ? "checking" : up.state;
+    const available = state === "available";
+    const failed = state === "error";
+    const local = state === "unconfigured";
+    const version = appVersion || up.current;
+    const title = {
+      checking: "Checking…", available: "Update available", up_to_date: "Up to date",
+      downloading: "Downloading…", waiting: "Finishing active work…", installing: "Installing…",
+      error: "Update failed", unconfigured: "Updates disabled",
+    }[state] || "Software updates";
+    const known = state === "downloading" && Number(up.total) > 0;
+    const downloaded = Number(up.downloaded) || 0;
+    const amount = known ? " " + Math.min(100, Math.floor(100 * downloaded / up.total)) + "%" : "";
+    const summary = available ? "v" + up.version + " available"
+      : known ? "Downloading" + amount : title;
+    const showVersion = !state || state === "up_to_date" || local;
+    updateDetails.classList.toggle("available", available || installing);
+    updateDetails.classList.toggle("failed", failed);
+    $("#app-version").hidden = !showVersion;
+    $("#app-version").textContent = version ? "v" + version : "Version unavailable";
+    const status = $("#status-updates-state");
+    status.classList.toggle("sr-only", showVersion);
+    if (status.textContent !== summary) status.textContent = summary;
+    $("#update-title").textContent = known ? summary : title;
+    $(".update-version").textContent = "Selara" + (version ? " " + version : "") +
+      (up.version && (available || installing) ? " → " + up.version : "");
+
+    const notes = $("#update-notes");
+    notes.hidden = !available || !up.notes;
+    const body = notes.querySelector("pre");
+    // Keep release-please headings and bullet lists legible, but never render
+    // HTML or turn links supplied by the feed into navigation targets.
+    const text = notes.hidden ? "" : String(up.notes).trim()
+      .replace(/^#{1,6} +/gm, "").replace(/^[*-] +/gm, "• ")
+      .replace(/\[([^\]\n]+)\]\(https:\/\/github\.com\/[^)\n]+\)/g, "$1")
+      .replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/\n{2,}/g, "\n");
+    if (body.textContent !== text) body.textContent = text;
+    const result = $("#status-update-result");
+    result.classList.toggle("error", failed);
+    result.textContent = {
+      checking: "Looking for a new release.",
+      available: "Save your changes before restarting.",
+      downloading: "Downloaded " + fmtBytes(downloaded) + (known ? " of " + fmtBytes(up.total) : "") + ".",
+      waiting: "Finishing active work before restarting Selara.",
+      installing: "Selara will restart when the update is installed.",
+      error: up.message || "Couldn’t check for updates. Try again.",
+      unconfigured: "In-app updates are unavailable for this build.",
+    }[state] || "Selara checks for updates at startup and every 24 hours.";
+    const progress = $("#status-update-progress");
+    progress.hidden = state !== "downloading";
+    if (known) {
+      progress.max = up.total;
+      progress.value = downloaded;
+    } else progress.removeAttribute("value");
+    $("#update-fallback").hidden = !failed && !local;
+    checkButton.disabled = updateCheckPending || updateInstallPending || installing || local;
+    checkButton.hidden = installing || local;
+    checkButton.setAttribute("aria-busy", String(checking));
+    checkButton.textContent = checking ? "Checking…" : failed ? "Retry" : available ? "Check again" : "Check for updates";
+    installButton.hidden = !available;
+    installButton.disabled = !available || checkButton.disabled;
+    $(".update-popover .actions").hidden = installing || local;
   }
 
   document.addEventListener("click", (event) => {
-    const details = $("#update-details");
-    if (details && details.open && !details.contains(event.target)) details.open = false;
+    if (updateDetails.open && !updateDetails.contains(event.target)) updateDetails.open = false;
   });
   document.addEventListener("keydown", (event) => {
-    const details = $("#update-details");
-    if (event.key === "Escape" && details && details.open) {
-      details.open = false;
+    if (event.key === "Escape" && updateDetails.open) {
+      updateDetails.open = false;
       $("#update-details-toggle").focus();
       event.preventDefault();
     }
   });
 
   async function checkForUpdates() {
-    if (updateCheckPending || updateInstallPending || ["downloading", "waiting", "installing"].includes((updateStatus || {}).state)) return;
+    if (checkButton.disabled) return;
     updateCheckPending = true;
     renderUpdates();
+    const initial = updateStatus;
     try {
-      updateStatus = await invoke("check_for_updates");
+      const result = await invoke("check_for_updates");
+      if (updateStatus === initial || !["downloading", "waiting", "installing"].includes(updateStatus?.state)) updateStatus = result;
     } catch (e) {
-      updateStatus = { state: "error", message: String(e) };
+      if (updateStatus === initial) updateStatus = { state: "error", message: String(e) };
     } finally {
       updateCheckPending = false;
       renderUpdates();
@@ -2485,7 +2601,17 @@ body.sheet-open .content { overflow: hidden; }
   }
 
   async function installUpdate() {
-    if (updateCheckPending || updateInstallPending || !updateStatus || updateStatus.state !== "available") return;
+    if (installButton.disabled) return;
+    // A field blur can enqueue an autosave just before the button click.
+    if (saveInFlight && !(await saveInFlight)) {
+      $("#status-update-result").textContent = "Your changes couldn’t be saved. Review them before restarting.";
+      return;
+    }
+    if (installButton.disabled || updateStatus?.state !== "available") return;
+    if (providerSavePending || providerTogglePending || commandOperationPending) {
+      $("#status-update-result").textContent = "Settings are still saving. Try again when the save finishes.";
+      return;
+    }
     updateInstallPending = true;
     updateStatus = { ...updateStatus, state: "downloading", downloaded: 0 };
     renderUpdates();
@@ -2556,20 +2682,25 @@ body.sheet-open .content { overflow: hidden; }
     const tested = providerTested(r);
     mark.classList.toggle("untested", !tested);
     title.innerHTML = tested ? "Ready" : "Ready<span class=\"sub\"> · provider not yet tested</span>";
-    const tryBtn = $("#status-try-open");
-    if (tryBtn) tryBtn.className = tested ? "btn secondary" : "btn";
     const dot = document.querySelector("#status-provider .pip-face .status-dot");
     if (dot && tested && dot.classList.contains("unknown")) setDot(dot, "ok");
   }
 
   const PIP_CHEVRON = "<svg class=\"chev\" viewBox=\"0 0 10 10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 4l2.5 2.5L7.5 4\"/></svg>";
-  // One readiness pip; its popover re-hosts the detail the old status card held.
+  const statusIcons = {
+    serve: '<path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+    accessibility: '<circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="6" r="1" fill="currentColor"/><path d="M6.5 9 12 10l5.5-1M12 10v3m-2.5 5 2.5-5 2.5 5"/>',
+    provider: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 1v3m4-3v3m4-3v3M8 20v3m4-3v3m4-3v3M1 8h3m-3 4h3m-3 4h3M20 8h3m-3 4h3m-3 4h3"/>',
+    shortcuts: '<rect x="1" y="5" width="22" height="14" rx="2.5"/><path d="M5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"/>',
+  };
   function statusPip(id, label, dotClass, value, title, state, body) {
     return (
       "<div class=\"status-pip\" id=\"status-" + id + "\">" +
       "<button type=\"button\" class=\"pip-face\" aria-expanded=\"false\" aria-controls=\"status-" + id + "-pop\">" +
-      "<span class=\"l\">" + (dotClass === null ? "" : "<span class=\"status-dot " + dotClass + "\" aria-hidden=\"true\"></span>") + escapeHtml(label) + PIP_CHEVRON + "</span>" +
-      "<span class=\"v\" id=\"status-" + id + "-value\">" + escapeHtml(value) + "</span></button>" +
+      '<span class="l"><svg class="pip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      statusIcons[id] + '</svg>' + escapeHtml(label) + '</span>' +
+      '<span class="status-dot ' + dotClass + '" aria-hidden="true"></span>' +
+      '<span class="v" id="status-' + id + '-value">' + escapeHtml(value) + '</span>' + PIP_CHEVRON + '</button>' +
       "<div class=\"pip-pop\" id=\"status-" + id + "-pop\" role=\"group\" aria-label=\"" + escapeAttr(label) + " details\" hidden>" +
       "<div class=\"status-card-head\"><h2>" + escapeHtml(title) + "</h2><span class=\"status-state\" id=\"status-" + id + "-state\">" + escapeHtml(state) + "</span></div>" +
       body + "</div></div>"
@@ -2597,7 +2728,6 @@ body.sheet-open .content { overflow: hidden; }
   });
 
   function renderStatus() {
-    renderUpdates();
     // Any pending provider check belongs to the previous view. Its response
     // must not write into detached status details after a refresh.
     providerStatusRequestId += 1;
@@ -2685,37 +2815,38 @@ body.sheet-open .content { overflow: hidden; }
     // The shortcuts dot says whether those shortcuts are live right now.
     const pips =
       "<div class=\"status-pips\">" +
-      statusPip("serve", "Shell", serveDot, serveValue, "selara serve", serveState, serveBody) +
+      statusPip("serve", "Background service", serveDot, serveValue, "selara serve", serveState, serveBody) +
       statusPip("accessibility", "Accessibility", axDot, axState, "Accessibility", axState, axBody) +
       statusPip("provider", "Provider", providerDot, providerValue, "Provider", providerAuthState, providerBody) +
       statusPip("shortcuts", "Shortcuts", running ? "ok" : "off", shortcutCount + (running ? " active" : " paused"), "Shortcuts", shortcutCount + (shortcutCount === 1 ? " shortcut" : " shortcuts"), shortcutsBody) +
       "</div>";
-    const foot =
-      "<div class=\"status-foot\"><p class=\"field-hint\">Select a pip for details and controls.</p>" +
-      "<button type=\"button\" class=\"btn linkish\" id=\"status-refresh\">Refresh</button></div>";
+    const header =
+      '<div class="status-head" data-tauri-drag-region><h1 data-tauri-drag-region>Status</h1>' +
+      '<button type="button" id="status-refresh">' + RELOAD_SVG + 'Refresh</button></div>';
 
     let body;
     if (r.ready) {
       body =
-        "<div class=\"status-hero\" id=\"status-hero\">" +
-        "<div class=\"status-mark" + (tested ? "" : " untested") + "\" id=\"status-hero-mark\" aria-hidden=\"true\"></div>" +
-        "<div><h2 id=\"status-hero-title\">Ready" + (tested ? "" : "<span class=\"sub\"> · provider not yet tested</span>") + "</h2>" +
-        "<p>Select text in any app and press</p>" + hotkeyKeycaps(config.hotkey || "ctrl+shift+space") + "</div>" +
-        "<button type=\"button\" class=\"" + (tested ? "btn secondary" : "btn") + "\" id=\"status-try-open\" aria-controls=\"status-try\" aria-expanded=\"false\">Try it…</button>" +
-        "</div><div id=\"status-try-slot\"></div>" + pips + foot;
+        '<div class="status-hero" id="status-hero"><div><div class="ready-line">' +
+        '<span class="status-mark' + (tested ? '' : ' untested') + '" id="status-hero-mark" aria-hidden="true"></span>' +
+        '<h2 id="status-hero-title">Ready' + (tested ? '' : '<span class="sub"> · provider not yet tested</span>') + '</h2></div>' +
+        '<p>Select text in any app and press</p>' + hotkeyKeycaps(config.hotkey || "ctrl+shift+space") +
+        '<button type="button" class="btn" id="status-try-open" aria-controls="status-try" aria-expanded="false">' +
+        '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v16l13-8Z"/></svg>Try a command</button>' +
+        '</div></div><div id="status-try-slot"></div>';
     } else {
       // Setup: ordered steps that advance live as serve-changed events and
       // re-checks arrive. The current step gets the accent ring.
       const steps = [
-        { key: "serve", title: "Start the Selara shell", desc: "Runs in the background and listens for your shortcuts.", id: "serve-start", label: "Start" },
+        { key: "serve", title: "Start the background service", desc: "Runs in the background and listens for your shortcuts.", id: "serve-start", label: "Start" },
         { key: "ax", title: "Allow Accessibility", desc: "Lets Selara read and replace the text you select.", id: "status-open-ax", label: "Open Settings" },
-        { key: "provider", title: "Connect a model", desc: "ChatGPT, Claude Code, or an API key.", id: "status-choose-provider", label: "Choose…" },
+        { key: "provider", title: "Connect a model", desc: "ChatGPT, Claude Code, or an API key.", id: "status-choose-provider", label: "Choose provider" },
       ];
       const done = steps.filter((step) => r.steps[step.key]).length;
       const current = steps.find((step) => !r.steps[step.key]);
       const left = steps.length - done;
       body =
-        "<div class=\"setup-head\"><h2>Welcome to Selara</h2><p>" + (done ? (left === 1 ? "One step left." : "Two steps left.") : "Three steps, about a minute.") + "</p></div>" +
+        "<div class=\"setup-head\"><div><h2>Welcome to Selara</h2><p>" + (done ? (left === 1 ? "One step left." : "Two steps left.") : "Three steps, about a minute.") + "</p></div></div>" +
         "<div class=\"setup-progress\" role=\"progressbar\" aria-label=\"Setup progress\" aria-valuemin=\"0\" aria-valuemax=\"3\" aria-valuenow=\"" + done + "\"><i style=\"width:" + Math.round((Math.min(lastSetupDone, done) / 3) * 100) + "%\"></i></div>" +
         "<ol class=\"setup-steps\">" + steps.map((step, i) => {
           const isDone = r.steps[step.key];
@@ -2726,13 +2857,12 @@ body.sheet-open .content { overflow: hidden; }
             (isDone ? "<span class=\"state\">Done</span>"
               : "<button type=\"button\" class=\"" + (step === current ? "btn" : "btn secondary") + "\" id=\"" + step.id + "\">" + escapeHtml(step.label) + "</button>") +
             "</li>";
-        }).join("") + "</ol>" +
-        "<p class=\"status-details-label\">Details</p>" + pips + foot;
+        }).join("") + "</ol>";
       const bar = () => { const i = $("#section-status .setup-progress i"); if (i) i.style.width = Math.round((done / 3) * 100) + "%"; };
       lastSetupDone = done;
       requestAnimationFrame(bar);
     }
-    s.innerHTML = "<h1 data-tauri-drag-region>Status</h1>" + body;
+    s.innerHTML = header + body + '<h2 class="status-details-label">System details</h2>' + pips;
 
     // The try-it pad keeps its text and result across refreshes.
     const slot = $("#status-try-slot");
@@ -2746,6 +2876,7 @@ body.sheet-open .content { overflow: hidden; }
       slot.replaceWith(statusTryNode);
       const tryBtn = $("#status-try-open");
       tryBtn.setAttribute("aria-expanded", String(!statusTryNode.hidden));
+      if (!statusTryNode.hidden) tryBtn.lastChild.textContent = "Hide preview";
       tryBtn.onclick = () => toggleStatusTry();
     }
 
@@ -2753,6 +2884,7 @@ body.sheet-open .content { overflow: hidden; }
       pip.querySelector(".pip-face").onclick = () => {
         const id = pip.id.replace(/^status-/, "");
         setStatusPip(openStatusPip === id ? "" : id);
+        pip.scrollIntoView?.({ block: "nearest" });
       };
     });
     if (openStatusPip) setStatusPip(openStatusPip);
@@ -2762,8 +2894,7 @@ body.sheet-open .content { overflow: hidden; }
       try {
         await invoke(cmd);
         await new Promise((resolve) => setTimeout(resolve, 600));
-        await refreshStatusData();
-        renderStatus();
+        await refreshStatus();
         setStatus("Status refreshed");
       } catch (e) {
         setStatus(String(e), "error");
@@ -2776,13 +2907,13 @@ body.sheet-open .content { overflow: hidden; }
     const restartBtn = $("#serve-restart");
     if (restartBtn) restartBtn.onclick = () => serveAction("serve_restart", "Restarting serve…");
 
-    $("#status-refresh").onclick = async () => {
+    $("#status-refresh").onclick = async (event) => {
+      event.currentTarget.disabled = true;
       setStatus("Refreshing status…");
       try {
         config = normalizeConfigForUi(await invoke("get_config"));
       } catch (_) { /* keep the copy we have; the details below still refresh */ }
-      await refreshStatusData();
-      renderStatus();
+      await refreshStatus();
       setStatus("Status refreshed");
     };
 
@@ -2897,10 +3028,14 @@ body.sheet-open .content { overflow: hidden; }
     }
     box.hidden = !open;
     const btn = $("#status-try-open");
-    if (btn) btn.setAttribute("aria-expanded", String(open));
+    if (btn) {
+      btn.setAttribute("aria-expanded", String(open));
+      btn.lastChild.textContent = open ? "Hide preview" : "Try a command";
+    }
     if (open) {
       const text = box.querySelector(".try-text");
-      if (text) text.focus();
+      if (text) text.focus({ preventScroll: true });
+      box.scrollIntoView?.({ block: "nearest" });
     }
   }
 
@@ -3224,7 +3359,7 @@ body.sheet-open .content { overflow: hidden; }
     generalExcluded = [...(g.excluded_apps || [])];
     s.innerHTML =
       "<h1 data-tauri-drag-region>General</h1>" +
-      "<p class=\"lead\">The custom-instruction shortcut, reply language, and apps Selara stays out of.</p>" +
+      "<p class=\"lead\">Choose how Selara works across your apps.</p>" +
       configGateMarkup("general-config-gate") +
       "<div class=\"section-label\">Shortcut</div>" +
       "<div class=\"panel\">" +
@@ -3244,7 +3379,7 @@ body.sheet-open .content { overflow: hidden; }
       "<span class=\"lang-code\" id=\"language-code\">" + escapeHtml(lang.code) + "</span>" + CHEVRON_DOWN_SVG +
       "<ul class=\"lang-list\" id=\"language-list\" role=\"listbox\" aria-label=\"Languages\" hidden></ul></div>" +
       "<input type=\"hidden\" id=\"language\" value=\"" + escapeAttr(g.language || "en") + "\"" + editAttr + " />" +
-      "<p class=\"field-hint\">Type to filter. Commands that mention {{language}} answer in it.</p>" +
+      "<p class=\"field-hint\">Used by commands with the {{language}} placeholder.</p>" +
       "</div></div>" +
       "</div>" +
       "<div class=\"section-label\">Never run in</div>" +
@@ -3253,7 +3388,7 @@ body.sheet-open .content { overflow: hidden; }
       "<label for=\"excluded-add\">Excluded apps</label>" +
       "<div class=\"control-stack\">" +
       "<div class=\"app-chips\" id=\"excluded-apps\" role=\"group\" aria-label=\"Excluded apps\"></div>" +
-      "<p class=\"field-hint\">Commands and shortcuts do nothing in these apps: no selection or clipboard read. Bundle IDs and prefixes ending in * work too.</p>" +
+      "<p class=\"field-hint\">Selara skips these apps entirely. Add an app, a bundle ID or a prefix ending in *.</p>" +
       "</div></div>" +
       "</div>" +
       "<div class=\"section-label\">Startup</div>" +
@@ -3926,7 +4061,7 @@ body.sheet-open .content { overflow: hidden; }
       "<div class=\"form-row\" id=\"model-byok-wrap\"><label for=\"model\">Model</label><div class=\"control-stack\"><div class=\"control-inline\"><input id=\"model\" list=\"model-options\" value=\"" + escapeAttr(byokModel) + "\" autocomplete=\"off\" spellcheck=\"false\"/><datalist id=\"model-options\"></datalist><button type=\"button\" class=\"btn secondary\" id=\"load-models\">Load models</button></div><p class=\"field-hint\" id=\"byok-models-hint\" role=\"status\">Load models to check this connection, or enter a model ID. Then save changes.</p></div></div>";
     const cliInner = '<div class="panel models-fields" id="cli-fields" hidden><div class="form-row top"><label for="cli-binary">CLI executable</label><div class="control-stack"><div class="control-inline"><input id="cli-binary" value="' + escapeAttr(p.cli_binary || "") + '" autocomplete="off" spellcheck="false"' + editAttr + '/><button type="button" class="btn secondary" id="cli-refresh"' + editAttr + '>Check CLI</button></div><p class="field-hint" id="cli-runtime-status" role="status"></p></div></div><div class="form-row top"><span>Account</span><div class="control-stack"><p class="field-hint">Uses the account signed in through this CLI. To sign in, run in Terminal:</p><code id="cli-login-command"></code></div></div></div>';
     s.innerHTML =
-      "<h1 data-tauri-drag-region>Providers</h1><p class=\"lead\">Set up connections, then choose the one your writing commands use.</p>" + configGateMarkup("models-config-gate") +
+      "<h1 data-tauri-drag-region>Providers</h1><p class=\"lead\">Choose the connection your writing commands use.</p>" + configGateMarkup("models-config-gate") +
       '<div class="providers-layout"><nav class="provider-list" aria-label="Provider connections">' + renderProviderChoices() + '</nav><div class="provider-detail">' +
       '<div class="provider-hero"><span class="provider-logo" id="provider-detail-logo" aria-hidden="true"></span><div class="provider-hero-text"><h2><span id="provider-detail-title"></span><span class="provider-in-use" id="provider-detail-in-use" hidden>In use</span></h2>' +
       '<p class="provider-hero-sub"><span id="provider-detail-description"></span><span id="provider-runtime-version"></span></p></div>' +
@@ -4402,7 +4537,7 @@ body.sheet-open .content { overflow: hidden; }
 
   // Try-it pad (design 3C): runs a command's prompt on sample text through
   // the active provider (try_command) and shows the rewrite as a word diff.
-  // Status opens one from "Try it…"; the command editor embeds a compact one.
+  // Status opens one from "Try a command"; the command editor embeds a compact one.
   const TRY_FALLBACK_SAMPLE = "hey can u send the numbers asap";
   const RELOAD_SVG =
     "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 8a5 5 0 1 1-1.6-3.7\"/><path d=\"M13 2.5v3h-3\"/></svg>";
@@ -4429,7 +4564,7 @@ body.sheet-open .content { overflow: hidden; }
     return (
       "<div class=\"try-pad" + (opts.compact ? " compact" : "") + "\" id=\"" + id + "\" data-sample=\"0\">" +
       (opts.heading
-        ? "<div class=\"try-head\"><h2>Try a command</h2><p class=\"field-hint\">Uses your active connection, so nothing is pasted anywhere. Counts toward Usage.</p></div>"
+        ? "<div class=\"try-head\"><h2>Try a command</h2><p class=\"field-hint\">Edit the sample or enter your own text. Nothing is pasted into your app.</p></div>"
         : "") +
       (opts.chips ? "<div class=\"try-chips\" role=\"group\" aria-label=\"Command to try\"></div>" : "") +
       "<div class=\"try-grid\">" +
@@ -5777,7 +5912,7 @@ body.sheet-open .content { overflow: hidden; }
       "<span class=\"ruler-tick inf\" style=\"left:95%\" aria-hidden=\"true\">∞</span>";
     s.innerHTML =
       "<h1 data-tauri-drag-region>Limits</h1>" +
-      "<p class=\"lead\">Gentle rails for large selections. Drag a marker past the end for no limit.</p>" +
+      "<p class=\"lead\">Choose when Selara warns you or stops a command. Drag a marker to ∞ for no limit.</p>" +
       configGateMarkup("limits-config-gate") +
       "<div class=\"section-label\">Selection size</div>" +
       "<div class=\"panel ruler-panel\">" +
@@ -5865,19 +6000,17 @@ body.sheet-open .content { overflow: hidden; }
     return save;
   }
 
-  // The background check (10 s after launch, then daily) and the tray's
-  // "Check for updates…" item report through this event; keep the footer in step.
-  let updateListenerBound = false;
-  function listenForUpdates() {
-    if (updateListenerBound) return;
-    const g = window.__TAURI__;
-    if (!g || !g.event || typeof g.event.listen !== "function") return;
-    updateListenerBound = true;
-    g.event.listen("update-changed", (ev) => {
-      updateStatus = ev && ev.payload ? ev.payload : null;
-      renderUpdates();
-    }).catch(() => { updateListenerBound = false; });
+  // Subscribe before reading the cache, so an update cannot fall in between.
+  async function listenForUpdates() {
+    try {
+      await window.__TAURI__?.event?.listen("update-changed", (event) => {
+        updateStatus = event.payload;
+        renderUpdates();
+      });
+    } catch (e) {
+      console.warn("Update notifications unavailable:", e);
     }
+  }
 
   // @selara-b-helpers-start (pure functions for Providers, History, Usage, General, and Limits; tests/settings-b-helpers.test.mjs evaluates this block)
   const IDENTITY_PALETTE = ["#ff375f", "#ff9f0a", "#34c759", "#30b0c7", "#0a84ff", "#5e5ce6", "#bf5af2", "#a2845e", "#ff453a", "#64a0ff"];
@@ -6663,12 +6796,12 @@ body.sheet-open .content { overflow: hidden; }
     applySystemAccent();
     // Before the first await: the startup check fires 10 s after launch and a
     // slow load must not miss it.
-    listenForUpdates();
+    listenForUpdates().then(loadUpdates);
     // Keep the whole Settings surface available while native calls are in
     // flight. In particular, a user can start editing provider fields before
     // a slow account-status response returns.
     renderSettings();
-    renderStatus();
+    renderUpdates();
     renderUsage();
     let configLoaded = false;
     try {
@@ -6686,14 +6819,18 @@ body.sheet-open .content { overflow: hidden; }
         const saved = config.provider.kind === kind ? config.provider : (config.provider_connections || {})[kind + ":api_key"];
         refreshCliRuntime(kind, saved && saved.cli_binary || "");
       }
-      await refreshChatgptStatus();
-      await refreshStatusData();
-      renderStatus();
+      const account = refreshChatgptStatus();
+      // Only the ChatGPT connection needs this lookup to determine readiness.
+      if (config.provider.auth === "chatgpt") await account;
+      // The service starts alongside the window. Subscribe before reading
+      // its state so a startup event cannot get lost while history loads.
+      await listenForServeChanges();
+      await refreshStatus();
+      await account;
       renderModels();
       await refreshHistoryData();
       renderHistory();
       refreshTrySamples();
-      await listenForServeChanges();
       setStatus("Loaded");
     } catch (e) {
       const msg = String(e);

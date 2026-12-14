@@ -619,6 +619,28 @@ test("does not leave a replacement ChatGPT selector disabled after an old model 
   } finally { harness.close(); }
 });
 
+test("startup shows only the latest service state when the permission arrives mid-refresh", async () => {
+  const initial = deferred();
+  const started = deferred();
+  const harness = makeHarness({ axQueue: [initial, started, "granted"] });
+  try {
+    await harness.idle();
+    const { document } = harness.dom.window;
+    const changed = harness.listeners.get("serve-changed");
+    changed();
+    initial.resolve("unknown");
+    await harness.idle();
+    const premature = document.querySelector("#status-accessibility-state");
+    changed();
+    changed();
+    started.resolve("unknown");
+    await harness.idle();
+    assert.equal(document.querySelector("#status-accessibility-state").textContent, "Granted");
+    assert.equal(premature, null, "a superseded startup check must not show setup");
+    assert.equal(callsFor(harness, "accessibility_status").length, 3);
+  } finally { harness.close(); }
+});
+
 test("displays managed, missing, and external Accessibility states", async () => {
   const harness = makeHarness({ axQueue: ["granted", "missing", "unknown"], ax: "granted" });
   try {
@@ -1130,7 +1152,27 @@ test("reports failed provider saves while retaining the complete draft", async (
 });
 
 
-test("checks for updates from the window footer across tabs without disturbing settings drafts or feedback", async () => {
+test("a late updater cache read cannot replace live news, even when settings fail to load", async () => {
+  const cache = deferred();
+  const harness = makeHarness({ deferConfig: true, updateStatus: cache.promise });
+  try {
+    await harness.idle();
+    harness.configRequest.reject(new Error("Unreadable config"));
+    await harness.listeners.get("update-changed")({ payload: {
+      state: "available", version: "0.8.0", notes: "### Fixes\n* <b>Faster startup</b>",
+    } });
+    cache.resolve({ state: "up_to_date" });
+    await harness.idle();
+    const { document } = harness.dom.window;
+    assert.match(document.querySelector("#section-status").textContent, /Settings unavailable/);
+    assert.equal(document.querySelector("#status-updates-state").textContent, "v0.8.0 available");
+    assert.equal(document.querySelector("#status-install-update").hidden, false);
+    assert.equal(document.querySelector("#update-notes pre").textContent, "Fixes\n• <b>Faster startup</b>");
+    assert.equal(document.querySelector("#update-notes b"), null);
+  } finally { harness.close(); }
+});
+
+test("checks for updates from the sidebar across tabs without disturbing settings drafts or feedback", async () => {
   const check = deferred();
   const harness = makeHarness({ updateStatus: { state: "up_to_date" }, updateQueue: [check] });
   try {
@@ -1163,7 +1205,7 @@ test("checks for updates from the window footer across tabs without disturbing s
   } finally { harness.close(); }
 });
 
-test("keeps footer update actions disabled through installation events and enables retry after failure", async () => {
+test("keeps sidebar update actions disabled through installation events and enables retry after failure", async () => {
   const install = deferred();
   const harness = makeHarness({ updateStatus: { state: "available", version: "0.5.0" }, installUpdate: install });
   try {
@@ -1174,7 +1216,11 @@ test("keeps footer update actions disabled through installation events and enabl
     assert.equal(callsFor(harness, "install_update").length, 1);
     assert.equal(document.querySelector("#status-check-update").disabled, true);
     const update = harness.listeners.get("update-changed");
+    const progress = document.querySelector("#status-update-progress");
+    assert.equal(progress.hasAttribute("value"), false);
     await update({ payload: { state: "downloading", downloaded: 250, total: 1000 } });
+    assert.equal(document.querySelector("#status-update-progress"), progress);
+    assert.match(document.querySelector("#status-updates-state").textContent, /25%/);
     assert.equal(document.querySelector("#status-update-progress").value, 250);
     await update({ payload: { state: "waiting", version: "0.5.0" } });
     assert.match(document.querySelector("#status-update-result").textContent, /Finishing active work/);
