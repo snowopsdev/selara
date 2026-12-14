@@ -12,6 +12,7 @@
 
 * Status now picks up permission changes that arrive while Selara starts. Other providers can show Ready while the ChatGPT account check finishes.
 * An update that arrives during startup stays visible even if saved settings are slow to load.
+* Updated the libraries Selara uses for secure connections, URLs and JSON parsing.
 
 [Settings and updater changes](https://github.com/snowopsdev/selara/pull/178)
 
