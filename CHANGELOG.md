@@ -2,17 +2,18 @@
 
 ## [0.8.0](https://github.com/snowopsdev/selara/compare/v0.7.0...v0.8.0) (2026-12-14)
 
+### What’s new
 
-### Features
+* Find your shortcut and try a command from Status. On a new Mac, follow three steps to finish setup.
+* Press ⌘1 through ⌘7 to jump between Settings sections. Commands, History and Usage are grouped together.
+* Open Updates in the sidebar to read release notes, follow download progress and choose when to install and restart.
 
-* **desktop:** Redesign Settings and simplify in-app updates ([6eac995](https://github.com/snowopsdev/selara/commit/6eac995733308c7b38a16eaae5e60dc6388b1e26))
-* **desktop:** Redesign Settings and simplify in-app updates ([#178](https://github.com/snowopsdev/selara/issues/178)) ([bbccf5a](https://github.com/snowopsdev/selara/commit/bbccf5a211bd2941a667a0f83eb838e25bb3e41b))
+### Fixes
 
+* Status now picks up permission changes that arrive while Selara starts. Other providers can show Ready while the ChatGPT account check finishes.
+* An update that arrives during startup stays visible even if saved settings are slow to load.
 
-### Documentation
-
-* **github:** Shorten the pull request template ([bb307fa](https://github.com/snowopsdev/selara/commit/bb307fac90208d83d76052157e0656e5dae4e695))
-* **readme:** Describe the 0.7 moment of use and Settings redesign ([#138](https://github.com/snowopsdev/selara/issues/138)) ([1cd465f](https://github.com/snowopsdev/selara/commit/1cd465f1deb7a4aab0ce86b6a777fa98707d56bd))
+[Settings and updater changes](https://github.com/snowopsdev/selara/pull/178)
 
 ## [0.7.0](https://github.com/snowopsdev/selara/compare/v0.6.0...v0.7.0) (2026-10-08)
 
