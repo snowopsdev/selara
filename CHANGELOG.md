@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.8.1](https://github.com/snowopsdev/selara/compare/v0.8.0...v0.8.1) (2026-12-15)
+
+### Provider models
+
+* ChatGPT now shows newer models available to your subscription through the updated Codex runtime.
+* Open an enabled connection in Providers to refresh its model list and see when it last updated. If the refresh fails, your selection and the last successful list stay available.
+* Cursor and OpenCode list models from the installed CLI. Claude Code suggests model aliases and accepts full model IDs. Selara also lets you know when a CLI update is available.
+* API connections now pick up models that were missing from longer lists or filtered out by name.
+
+[Provider changes](https://github.com/snowopsdev/selara/pull/184)
+
 ## [0.8.0](https://github.com/snowopsdev/selara/compare/v0.7.0...v0.8.0) (2026-12-14)
 
 ### What’s new
