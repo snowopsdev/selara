@@ -73,7 +73,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@1.95.0
+        uses: dtolnay/rust-toolchain@1.120.0
         with:
           components: rustfmt, clippy
 
@@ -117,7 +117,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@1.95.0
+        uses: dtolnay/rust-toolchain@1.120.0
         with:
           components: clippy
 
@@ -165,7 +165,7 @@ jobs:
 
       - name: Install Rust stable
         id: toolchain
-        uses: dtolnay/rust-toolchain@1.95.0
+        uses: dtolnay/rust-toolchain@1.120.0
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
