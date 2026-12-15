@@ -1049,14 +1049,24 @@ pub async fn list_provider_models(
     if kind.is_cli() {
         return Err(CoreError::Provider("Choose a model in the CLI provider settings; API model listing is unavailable for CLI connections.".into()));
     }
-    let base = kind.resolve_base_url(base_url);
     let client = http_client()?;
-    let mut models = match kind {
-        ProviderKind::ClaudeCli | ProviderKind::CursorCli | ProviderKind::OpenCodeCli => {
-            unreachable!()
-        }
-        ProviderKind::OpenAiCompatible | ProviderKind::OpenRouter => {
-            let mut builder = client.get(format!("{base}/models"));
+    let anthropic = kind == ProviderKind::Anthropic;
+    let url = if anthropic {
+        format!("{}/v1/models", anthropic_api_root(base_url))
+    } else {
+        format!("{}/models", kind.resolve_base_url(base_url))
+    };
+    let mut models = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut after: Option<String> = None;
+    loop {
+        let mut builder = client.get(&url);
+        if anthropic {
+            builder = builder
+                .query(&[("limit", "1000")])
+                .header("x-api-key", api_key)
+                .header("anthropic-version", ANTHROPIC_VERSION);
+        } else {
             if !api_key.is_empty() {
                 builder = builder.bearer_auth(api_key);
             }
@@ -1065,38 +1075,22 @@ pub async fn list_provider_models(
                     builder = builder.header(name, value);
                 }
             }
-            let value = send_json(builder, "list models").await?;
-            let mut ids = parse_openai_models(&value)?;
-            if kind == ProviderKind::OpenAiCompatible {
-                ids.retain(|id| looks_like_chat_model(id));
-            }
-            ids
         }
-        ProviderKind::Anthropic => {
-            let root = anthropic_api_root(base_url);
-            let mut ids = Vec::new();
-            let mut after: Option<String> = None;
-            // Anthropic pages with `has_more` / `last_id`; cap pages defensively.
-            for _ in 0..10 {
-                let mut builder = client
-                    .get(format!("{root}/v1/models"))
-                    .query(&[("limit", "1000")])
-                    .header("x-api-key", api_key)
-                    .header("anthropic-version", ANTHROPIC_VERSION);
-                if let Some(id) = &after {
-                    builder = builder.query(&[("after_id", id.as_str())]);
-                }
-                let value = send_json(builder, "list models").await?;
-                let (page, next) = parse_anthropic_models(&value)?;
-                ids.extend(page);
-                match next {
-                    Some(id) => after = Some(id),
-                    None => break,
-                }
-            }
-            ids
+        if let Some(id) = &after {
+            builder = builder.query(&[(if anthropic { "after_id" } else { "after" }, id)]);
         }
-    };
+        let value = send_json(builder, "list models").await?;
+        let (page, next) = model_page(&value, kind == ProviderKind::OpenAiCompatible)?;
+        models.extend(page);
+        let Some(cursor) = next else { break };
+        // Never replace a good cache with a truncated catalog.
+        if !seen.insert(cursor.clone()) || seen.len() >= 100 {
+            return Err(CoreError::Provider(
+                "model pagination did not finish".into(),
+            ));
+        }
+        after = Some(cursor);
+    }
     models.sort();
     models.dedup();
     if models.is_empty() {
@@ -1127,60 +1121,97 @@ async fn send_json(
 
 /// `{ "data": [ { "id": ... } ] }` (OpenAI, OpenRouter, Ollama's compat layer).
 pub fn parse_openai_models(value: &serde_json::Value) -> Result<Vec<String>, CoreError> {
-    let items = value
-        .get("data")
-        .and_then(|v| v.as_array())
-        .or_else(|| value.get("models").and_then(|v| v.as_array()))
-        .ok_or_else(|| CoreError::Provider(format!("unexpected models response: {value}")))?;
-    Ok(items
-        .iter()
-        .filter_map(|m| m.get("id").and_then(|v| v.as_str()))
-        .map(|s| s.to_string())
-        .collect())
+    model_ids(value, false)
 }
 
-/// `{ "data": [ { "id": ... } ], "has_more": bool, "last_id": ... }`. Returns the ids
-/// on this page and the cursor for the next page when there is one.
+fn model_ids(value: &serde_json::Value, filter_names: bool) -> Result<Vec<String>, CoreError> {
+    let malformed = || CoreError::Provider("unexpected model catalog format".into());
+    let items = value
+        .get("data")
+        .or_else(|| value.get("models"))
+        .and_then(|v| v.as_array())
+        .ok_or_else(malformed)?;
+    let mut ids = Vec::new();
+    for item in items {
+        let id = item
+            .get("id")
+            .and_then(|v| v.as_str())
+            .filter(|id| !id.trim().is_empty() && !id.chars().any(char::is_control))
+            .ok_or_else(malformed)?;
+        // Prefer explicit capabilities. A writing model can also handle images or audio.
+        let mut capabilities = false;
+        let mut text = true;
+        for field in ["input_modalities", "output_modalities"] {
+            if let Some(modalities) = item
+                .get(field)
+                .or_else(|| item.get("architecture")?.get(field))
+            {
+                let modes = modalities.as_array().ok_or_else(malformed)?;
+                if modes.iter().any(|mode| !mode.is_string()) {
+                    return Err(malformed());
+                }
+                if !modes.is_empty() {
+                    capabilities = true;
+                    text &= modes.iter().any(|mode| mode == "text");
+                }
+            }
+        }
+        if text && (capabilities || !filter_names || looks_like_chat_model(id)) {
+            ids.push(id.to_owned());
+        }
+    }
+    Ok(ids)
+}
+
 pub fn parse_anthropic_models(
     value: &serde_json::Value,
 ) -> Result<(Vec<String>, Option<String>), CoreError> {
-    let ids = parse_openai_models(value)?;
-    let has_more = value
-        .get("has_more")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(false);
-    let next = if has_more {
-        value
-            .get("last_id")
-            .and_then(|v| v.as_str())
-            .map(|s| s.to_string())
-    } else {
-        None
+    model_page(value, false)
+}
+
+fn model_page(
+    value: &serde_json::Value,
+    filter_names: bool,
+) -> Result<(Vec<String>, Option<String>), CoreError> {
+    let ids = model_ids(value, filter_names)?;
+    let next = match value.get("has_more") {
+        None | Some(serde_json::Value::Bool(false)) => None,
+        Some(serde_json::Value::Bool(true)) => Some(
+            value
+                .get("last_id")
+                .and_then(|v| v.as_str())
+                .filter(|id| !id.trim().is_empty())
+                .ok_or_else(|| CoreError::Provider("missing model pagination cursor".into()))?
+                .to_owned(),
+        ),
+        _ => return Err(CoreError::Provider("invalid model pagination flag".into())),
     };
     Ok((ids, next))
 }
 
-/// OpenAI's `/models` mixes in audio, image, embedding, and moderation models.
-/// Keep the list to things that answer a chat completion.
+/// When capabilities are absent, exclude only known non-chat families. A word
+/// like "search" or "audio" in an unfamiliar id says nothing about text support.
 pub fn looks_like_chat_model(id: &str) -> bool {
-    const NOT_CHAT: [&str; 14] = [
-        "embedding",
-        "whisper",
-        "tts",
-        "dall-e",
-        "moderation",
-        "audio",
-        "realtime",
-        "transcribe",
-        "image",
-        "babbage",
-        "davinci",
-        "search",
-        "similarity",
-        "sora",
-    ];
     let lower = id.to_ascii_lowercase();
-    !NOT_CHAT.iter().any(|needle| lower.contains(needle))
+    ![
+        "text-embedding-",
+        "whisper-",
+        "tts-",
+        "dall-e-",
+        "omni-moderation-",
+        "text-moderation-",
+        "gpt-image-",
+        "gpt-4o-realtime-",
+        "gpt-realtime-",
+        "gpt-4o-transcribe",
+        "gpt-4o-mini-transcribe",
+        "gpt-4o-mini-tts",
+        "sora-",
+        "babbage-",
+        "davinci-",
+    ]
+    .iter()
+    .any(|prefix| lower.starts_with(prefix))
 }
 
 #[cfg(test)]
@@ -1268,6 +1299,64 @@ mod tests {
         let (ids, next) = parse_anthropic_models(&last).unwrap();
         assert_eq!(ids, vec!["claude-haiku-4-5"]);
         assert!(next.is_none());
+    }
+
+    #[tokio::test]
+    async fn catalogs_follow_pages_and_preserve_unknown_text_models() {
+        for kind in [
+            ProviderKind::Anthropic,
+            ProviderKind::OpenAiCompatible,
+            ProviderKind::OpenRouter,
+        ] {
+            let (base, _) = spawn_http_sequence(vec![
+                (
+                    200,
+                    r#"{"data":[{"id":"future-search-audio"}],"has_more":true,"last_id":"a"}"#,
+                ),
+                (
+                    200,
+                    r#"{"data":[{"id":"future-search-audio"},{"id":"gpt-image-next","input_modalities":["audio","text","image"],"output_modalities":["text","audio"]},{"id":"art","architecture":{"output_modalities":["image"]}}],"has_more":false}"#,
+                ),
+            ]);
+            let models = list_provider_models(kind, &base, "k").await.unwrap();
+            assert_eq!(models, ["future-search-audio", "gpt-image-next"]);
+        }
+    }
+
+    #[tokio::test]
+    async fn anthropic_catalog_does_not_stop_after_ten_pages() {
+        let pages: Vec<_> = (0..12)
+            .map(|i| {
+                serde_json::json!({
+            "data":[{"id":format!("model-{i}")}], "last_id":format!("cursor-{i}"), "has_more":i < 11
+        }).to_string()
+            })
+            .collect();
+        let (base, _) =
+            spawn_http_sequence(pages.iter().map(|body| (200, body.as_str())).collect());
+        let models = list_provider_models(ProviderKind::Anthropic, &base, "k")
+            .await
+            .unwrap();
+        assert_eq!(models.len(), 12);
+        assert!(models.contains(&"model-11".to_string()));
+    }
+
+    #[tokio::test]
+    async fn catalog_rejects_incomplete_pages_and_changed_shapes() {
+        let page = r#"{"data":[{"id":"new"}],"has_more":true,"last_id":"loop"}"#;
+        let (base, _) = spawn_http_sequence(vec![(200, page), (200, page)]);
+        let err = list_provider_models(ProviderKind::Anthropic, &base, "k")
+            .await
+            .unwrap_err();
+        assert!(err.to_string().contains("pagination"));
+        for invalid in [
+            serde_json::json!({"data":[{"id":"ok"},{"name":"changed"}]}),
+            serde_json::json!({"models":[{"id":"a","input_modalities":"text"}]}),
+            serde_json::json!({"data":[],"has_more":true}),
+            serde_json::json!({"data":[],"has_more":"true"}),
+        ] {
+            assert!(parse_anthropic_models(&invalid).is_err());
+        }
     }
 
     /// Live check against OpenRouter's public models endpoint (no key needed).

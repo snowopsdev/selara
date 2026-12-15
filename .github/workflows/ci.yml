@@ -98,6 +98,13 @@ jobs:
       - name: Test Codex runtime pin tooling
         run: python3 scripts/codex-runtime/test-bump.py -v
 
+      - name: Check bundled runtime before merging a release PR
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release-please--')
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SELARA_CODEX_RELEASE_OVERRIDE: ${{ vars.SELARA_CODEX_RELEASE_OVERRIDE }}
+        run: python3 scripts/codex-runtime/bump.py gate
+
   macos:
     name: build / clippy (macOS shell)
     runs-on: macos-latest

@@ -49,7 +49,11 @@ def handle(request):
         event("fixture/cancelled", params)
         reply(request, {})
     elif method == "model/list":
-        if mode == "broken_models":
+        if mode == "changed_models":
+            reply(request, {"data": [{"id": "one"}, {"model": "changed"}]})
+        elif mode == "changed_cursor":
+            reply(request, {"data": [{"id": "one"}], "nextCursor": 2})
+        elif mode == "broken_models":
             reply(request, {"data": [{"id": "one"}], "nextCursor": "repeat"})
         elif params.get("cursor"):
             reply(request, {"data": [{"id": "one"}, {"id": "two"}], "nextCursor": None})

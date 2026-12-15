@@ -465,10 +465,10 @@
           "markdownDescription": "Truncate the local usage ledger"
         },
         {
-          "description": "Inspect an external provider executable with its version flag",
+          "description": "Inspect the installed CLI version and check for available updates",
           "type": "string",
           "const": "allow-cli-provider-status",
-          "markdownDescription": "Inspect an external provider executable with its version flag"
+          "markdownDescription": "Inspect the installed CLI version and check for available updates"
         },
         {
           "description": "Read config file path",
@@ -537,10 +537,10 @@
           "markdownDescription": "List ChatGPT Codex model slugs (Experimental)"
         },
         {
-          "description": "List models from the configured BYOK provider",
+          "description": "Discover provider models and identify the matching offline catalog",
           "type": "string",
           "const": "allow-list-provider-models",
-          "markdownDescription": "List models from the configured BYOK provider"
+          "markdownDescription": "Discover provider models and identify the matching offline catalog"
         },
         {
           "description": "Open System Settings on the Accessibility privacy pane",

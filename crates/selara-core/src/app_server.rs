@@ -497,13 +497,19 @@ async fn models_with(connection: Arc<Client>) -> Result<Vec<String>, CoreError> 
             if model["hidden"] == true {
                 continue;
             }
-            if let Some(id) = model["id"].as_str() {
-                if !out.iter().any(|s| s == id) {
-                    out.push(id.to_owned());
-                }
+            let id = model["id"]
+                .as_str()
+                .filter(|id| !id.trim().is_empty() && !id.chars().any(char::is_control))
+                .ok_or_else(|| error("Codex returned an invalid model ID"))?;
+            if !out.iter().any(|s| s == id) {
+                out.push(id.to_owned());
             }
         }
-        cursor = value["nextCursor"].as_str().map(str::to_owned);
+        cursor = match &value["nextCursor"] {
+            Value::Null => None,
+            Value::String(next) if !next.is_empty() => Some(next.clone()),
+            _ => return Err(error("Codex returned an invalid model cursor")),
+        };
         if let Some(next) = &cursor {
             if !seen.insert(next.clone()) || seen.len() > 100 {
                 return Err(error("Codex model pagination did not finish"));
@@ -906,6 +912,11 @@ mod tests {
         let client = fixture("normal").await;
         assert_eq!(models_with(client.clone()).await.unwrap(), ["one", "two"]);
         client.stop().await;
+        for mode in ["changed_models", "changed_cursor"] {
+            let client = fixture(mode).await;
+            assert!(models_with(client.clone()).await.is_err());
+            client.stop().await;
+        }
         let client = fixture("broken_models").await;
         assert!(models_with(client.clone())
             .await

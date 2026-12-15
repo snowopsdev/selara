@@ -62,6 +62,23 @@ class TagTests(unittest.TestCase):
             bump.peeled_revision('rust-v0.160.1', '')
 
 
+    def test_release_gate_requires_approval_for_the_exact_pair(self):
+        self.assertIn('current', bump.release_gate('0.160.1', 'rust-v0.160.1', None))
+        for approval in [None, 'true', '0.159.0->0.160.1', '0.160.0->0.160.2']:
+            with self.subTest(approval=approval), self.assertRaisesRegex(SystemExit, 'behind'):
+                bump.release_gate('0.160.0', 'rust-v0.160.1', approval)
+        self.assertIn('warning', bump.release_gate('0.160.0', 'rust-v0.160.1', '0.160.0->0.160.1'))
+
+    def test_newer_main_cannot_authorize_a_stale_pending_release(self):
+        pending = [{"number": 7, "mergeCommit": {"file": {"object": {"text": 'source_version = "0.160.1"'}}}}]
+        with self.assertRaisesRegex(SystemExit, '0.160.1 is behind'):
+            bump.check_release_pins('0.177.4', 'rust-v0.177.4', None, pending)
+        messages = bump.check_release_pins('0.177.4', 'rust-v0.177.4', '0.160.1->0.177.4', pending)
+        self.assertIn('warning', messages[-1])
+        with self.assertRaisesRegex(SystemExit, 'runtime pin'):
+            bump.check_release_pins('0.177.4', 'rust-v0.177.4', None, [{"number": 7, "mergeCommit": None}])
+
+
 class LockTests(unittest.TestCase):
     def test_update_lock_text_replaces_values_and_keeps_comments(self):
         text = '# pinned\nsource_version = "0.153.4"\npatches_sha256 = "old"\n'
@@ -81,6 +98,33 @@ class LockTests(unittest.TestCase):
     def test_stale_workspace_packages_lists_only_unnormalized_path_packages(self):
         self.assertEqual(bump.stale_workspace_packages(LOCK_BEFORE), ['codex-login'])
         self.assertEqual(bump.stale_workspace_packages(LOCK_BEFORE.replace('"0.0.0"', '"0.160.1"')), [])
+
+    def test_only_exclusive_v8_dependencies_may_be_pruned(self):
+        before = LOCK_BEFORE + '''
+[[package]]
+name = "codex-code-mode-runtime"
+version = "0.0.0"
+dependencies = ["v8"]
+
+[[package]]
+name = "v8"
+version = "1.0.0"
+source = "git+https://example.invalid/v8#123"
+dependencies = ["rustls", "tokio 1.0.0"]
+
+[[package]]
+name = "tokio"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+'''
+        changes = bump.check_registry_pins(before, LOCK_BEFORE)
+        self.assertEqual([p[:2] for p in changes['removed']], [('tokio', '1.0.0'), ('v8', '1.0.0')])
+        # Shared packages and other versions must retain their upstream pins.
+        for version in ('0.23.45', '1.47.0'):
+            with self.subTest(version=version), self.assertRaisesRegex(SystemExit, 'third-party pins'):
+                bump.check_registry_pins(before, LOCK_BEFORE.replace(version, '2.0.0'))
+        with self.assertRaisesRegex(SystemExit, 'third-party pins'):
+            bump.check_registry_pins(before.replace(' "rustls",', ' "rustls", "v8",'), LOCK_BEFORE)
 
 
 class PatchTests(unittest.TestCase):
@@ -104,6 +148,19 @@ class PatchTests(unittest.TestCase):
         self.assertEqual(results, {'0001-clean.patch': 'clean', '0002-upstream.patch': 'upstream', '0003-conflict.patch': ['c.txt']})
         self.assertEqual((self.tree / 'a.txt').read_text(), 'one\nTWO\nthree\n')
         self.assertTrue((self.tree / 'c.txt.rej').exists())
+
+    def test_auto_rebase_omits_only_generated_lockfile_and_stops_on_source_conflicts(self):
+        (self.tree / 'codex-rs').mkdir()
+        lock = self.tree / 'codex-rs/Cargo.lock'
+        lock.write_text('different upstream pins\n')
+        patch = self.root / 'source.patch'
+        patch.write_text(unified('codex-rs/Cargo.lock', ['one', 'two', 'three'], 'TWO') + self.patches[0].read_text())
+        self.assertEqual(bump.apply_source_patches(self.tree, [patch], dry_run=True).returncode, 0)
+        self.assertIn('two', (self.tree / 'a.txt').read_text())
+        self.assertEqual(bump.apply_source_patches(self.tree, [patch]).returncode, 0)
+        self.assertEqual(lock.read_text(), 'different upstream pins\n')
+        self.assertIn('TWO', (self.tree / 'a.txt').read_text())
+        self.assertNotEqual(bump.apply_source_patches(self.tree, [self.patches[2]], dry_run=True).returncode, 0)
 
     def test_write_patch_set_replaces_all_patches(self):
         directory = self.root / 'patches'
@@ -129,6 +186,15 @@ class IssueTests(unittest.TestCase):
     STATUS = {'current': '0.153.4', 'latest': '0.160.1', 'tag': 'rust-v0.160.1', 'behind': True,
               'patches': {'0001-selara-writing-runtime.patch': ['codex-rs/login/Cargo.toml'], '0002-rustls-0.23.45.patch': 'upstream'}}
 
+    def test_generated_pr_fills_the_repository_template(self):
+        body = bump.pr_body(self.STATUS)
+        template = (bump.ROOT / '.github/PULL_REQUEST_TEMPLATE.md').read_text()
+        self.assertEqual([line for line in body.splitlines() if line.startswith('## ')],
+                         [line for line in template.splitlines() if line.startswith('## ')])
+        for section in body.split('## ')[1:]:
+            self.assertGreater(len(section.split('\n', 1)[1].strip()), 40)
+        self.assertNotIn('<!--', body)
+
     def test_issue_title_names_both_versions(self):
         self.assertEqual(bump.issue_title(self.STATUS), 'Update bundled Codex runtime 0.153.4 → 0.160.1')
 
@@ -143,7 +209,7 @@ class IssueTests(unittest.TestCase):
     def test_issue_rendering_rejects_unvalidated_versions(self):
         for field in ['current', 'latest', 'tag']:
             malformed = dict(self.STATUS, **{field: '0.160.1 `untrusted`'})
-            for render in [bump.issue_title, bump.issue_body]:
+            for render in [bump.issue_title, bump.issue_body, bump.pr_body]:
                 with self.subTest(field=field, render=render.__name__), self.assertRaises(ValueError):
                     render(malformed)
 

@@ -8,6 +8,37 @@ const mockState = (page, fn) => page.evaluate(fn);
 const savedConfig = (page) => page.evaluate(() => window.__selaraMock.state.config);
 
 test.describe("Providers", () => {
+  test("the model picker refreshes without changing the user's selection", async ({ page }, testInfo) => {
+    const problems = await openSettings(page);
+    const models = await showSection(page, "models");
+    await expect(models.locator("#byok-models-hint")).toContainText("Last refreshed");
+    await models.locator('[data-provider-choice="codex"]').click();
+    await expect(models.locator("#chatgpt-models-hint")).toContainText("Last refreshed");
+    await models.locator("#provider-advanced summary").click();
+    await models.locator("#codex_home").fill("/tmp/test-codex");
+    // Clicking while the path still has focus must save on the first try.
+    await models.locator("#save-models").click();
+    await expect(models.locator("#save-models")).toHaveText("Use for Commands");
+    expect((await savedConfig(page)).provider).toMatchObject({ auth: "api_key", codex_home: "/tmp/test-codex" });
+    await expect(models.locator("#chatgpt-models-hint")).toContainText("Last refreshed");
+    await models.locator("#provider-advanced summary").click();
+    await models.locator("#model-select").selectOption("gpt-5.4-codex");
+    await models.locator("#chatgpt-models").click();
+    await expect(models.locator("#model-select")).toBeEnabled();
+    await expect(models.locator("#model-select")).toHaveValue("gpt-5.4-codex");
+    await settle(page);
+    await page.screenshot({ path: artifactPath(testInfo, "models-codex.png") });
+    await models.locator('[data-provider-choice="claude"]').click();
+    await expect(models.locator("#byok-models-hint")).toContainText("Suggested aliases");
+    await models.locator("#model").fill("custom-claude");
+    await models.locator("#load-models").click();
+    await expect(models.locator("#load-models")).toBeEnabled();
+    await expect(models.locator("#model")).toHaveValue("custom-claude");
+    await settle(page);
+    await page.screenshot({ path: artifactPath(testInfo, "models-claude.png") });
+    expect(problems).toEqual([]);
+  });
+
   test("each connection has one status line and only the active one is In use", async ({ page }) => {
     const problems = await openSettings(page);
     const models = await showSection(page, "models");

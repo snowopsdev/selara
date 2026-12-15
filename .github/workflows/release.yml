@@ -45,6 +45,41 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
 
+      # Check before release-please can create a tag. Existing tags must
+      # remain recoverable even after upstream publishes another release.
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+
+      - name: Check the current and pending release runtime pins
+        id: pins
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SELARA_CODEX_RELEASE_OVERRIDE: ${{ vars.SELARA_CODEX_RELEASE_OVERRIDE }}
+        run: |
+          # Match release-please's merged PRs with the pending release label.
+          # Read the pin at each exact merge commit, without executing its code.
+          pending="$RUNNER_TEMP/pending-releases.json"
+          gh api graphql --paginate --slurp -F owner='{owner}' -F repo='{repo}' -f query='
+            query($owner: String!, $repo: String!, $endCursor: String) {
+              repository(owner: $owner, name: $repo) {
+                pullRequests(first: 100, after: $endCursor, baseRefName: "main",
+                             states: [MERGED], labels: ["autorelease: pending"]) {
+                  pageInfo { hasNextPage endCursor }
+                  nodes {
+                    number
+                    mergeCommit {
+                      file(path: "vendor/codex-runtime/runtime.toml") { object { ... on Blob { text } } }
+                    }
+                  }
+                }
+              }
+            }' | jq '[.[].data.repository.pullRequests.nodes[]]' > "$pending"
+          python3 scripts/codex-runtime/bump.py gate --pending "$pending"
+          echo "skip_release=$(jq 'length == 0' "$pending")" >> "$GITHUB_OUTPUT"
+
       - id: rp
         if: github.event_name == 'push'
         uses: googleapis/release-please-action@v5
@@ -53,6 +88,7 @@ jobs:
           # CI run on the release PR. Falls back to GITHUB_TOKEN, whose commits
           # do not trigger other workflows.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          skip-github-release: ${{ steps.pins.outputs.skip_release }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 

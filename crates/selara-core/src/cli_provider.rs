@@ -228,6 +228,183 @@ pub async fn inspect(kind: ProviderKind, binary: Option<PathBuf>) -> Result<CliS
     })
 }
 
+fn isolate_opencode(cmd: &mut Command, dir: &Path) -> Result<(), CoreError> {
+    let cfg = dir.join("config");
+    std::fs::create_dir_all(&cfg)?;
+    // Auth remains in OpenCode's data store; isolate global/project
+    // customizations and plugins from the selected text.
+    cmd.env("XDG_CONFIG_HOME", &cfg)
+        .env("OPENCODE_CONFIG_DIR", &cfg)
+        .env_remove("OPENCODE_CONFIG")
+        .env(
+            "OPENCODE_CONFIG_CONTENT",
+            r#"{"permission":{"*":"deny"},"share":"disabled"}"#,
+        )
+        .env("OPENCODE_PERMISSION", r#"{"*":"deny"}"#)
+        // Built-in plugins include OAuth adapters. --pure disables
+        // external plugins without removing those auth providers.
+        .env_remove("OPENCODE_DISABLE_DEFAULT_PLUGINS")
+        .env("OPENCODE_DISABLE_CLAUDE_CODE", "true")
+        .env("OPENCODE_DISABLE_EXTERNAL_SKILLS", "true");
+    Ok(())
+}
+
+/// Use read-only catalog commands, never a prompt. Claude Code resolves its
+/// aliases when writing and has no equivalent noninteractive catalog command.
+pub async fn list_models(
+    kind: ProviderKind,
+    binary: Option<&Path>,
+) -> Result<Vec<String>, CoreError> {
+    if kind == ProviderKind::ClaudeCli {
+        return Ok(["opus", "sonnet", "haiku", "fable", "best"]
+            .map(String::from)
+            .into());
+    }
+    let path = resolve_binary(kind, binary)?;
+    let dir = tempfile::Builder::new()
+        .prefix("selara-models-")
+        .tempdir()?;
+    let command = || {
+        let mut cmd = Command::new(&path);
+        cmd.current_dir(dir.path())
+            .env("PWD", dir.path())
+            .env("NO_COLOR", "1");
+        cmd
+    };
+    let mut cmd = command();
+    match kind {
+        ProviderKind::CursorCli => {
+            cmd.arg("--list-models");
+        }
+        ProviderKind::OpenCodeCli => {
+            // Some releases cache models.dev locally and advertise an
+            // explicit refresh flag. Others only accept plain `models`.
+            let mut help = command();
+            isolate_opencode(&mut help, dir.path())?;
+            help.args(["models", "--help"]);
+            let flags = run_process(help, &[], VERSION_TIMEOUT)
+                .await
+                .unwrap_or_default();
+            let help = String::from_utf8_lossy(&flags);
+            isolate_opencode(&mut cmd, dir.path())?;
+            cmd.arg("models");
+            for flag in ["--pure", "--refresh"] {
+                if help.split_whitespace().any(|word| word == flag) {
+                    cmd.arg(flag);
+                }
+            }
+        }
+        _ => return Err(failure("Unsupported CLI catalog.")),
+    }
+    let output = run_process(cmd, &[], Duration::from_secs(20)).await?;
+    let text = std::str::from_utf8(&output).map_err(|_| failure("Invalid CLI model list."))?;
+    parse_cli_models(kind, text)
+}
+
+fn parse_cli_models(kind: ProviderKind, text: &str) -> Result<Vec<String>, CoreError> {
+    let invalid = || {
+        failure(format!(
+            "Unrecognized {} model list. Check for a CLI update or enter a model ID.",
+            label(kind)
+        ))
+    };
+    let mut models = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        let id = match kind {
+            ProviderKind::CursorCli if line == "Available models" || line.starts_with("Tip:") => {
+                continue
+            }
+            ProviderKind::CursorCli => line.split_once(" - ").ok_or_else(invalid)?.0,
+            ProviderKind::OpenCodeCli => {
+                let (provider, model) = line.split_once('/').ok_or_else(invalid)?;
+                if provider.is_empty() || model.is_empty() {
+                    return Err(invalid());
+                }
+                line
+            }
+            _ => return Err(invalid()),
+        };
+        if id.is_empty()
+            || id.starts_with('-')
+            || id.chars().any(|c| c.is_control() || c.is_whitespace())
+        {
+            return Err(invalid());
+        }
+        if seen.insert(id) {
+            models.push(id.to_owned());
+        }
+    }
+    if models.is_empty() {
+        return Err(invalid());
+    }
+    Ok(models)
+}
+
+// These public version checks are best effort and separate from discovery.
+// Never transmit a binary path, account, key, prompt, or installed version.
+pub async fn available_update(kind: ProviderKind, installed: &str) -> Option<String> {
+    let url = match kind {
+        ProviderKind::ClaudeCli => "https://registry.npmjs.org/@anthropic-ai%2fclaude-code/latest",
+        ProviderKind::OpenCodeCli => "https://registry.npmjs.org/opencode-ai/latest",
+        ProviderKind::CursorCli => "https://cursor.com/install",
+        _ => return None,
+    };
+    let body = crate::providers::http_client()
+        .ok()?
+        .get(url)
+        .timeout(Duration::from_secs(4))
+        .send()
+        .await
+        .ok()?
+        .error_for_status()
+        .ok()?
+        .text()
+        .await
+        .ok()?;
+    newer_version(kind, installed, &body)
+}
+
+fn newer_version(kind: ProviderKind, installed: &str, body: &str) -> Option<String> {
+    // Cursor publishes a date and opaque build hash in its installer URL.
+    // Treat the response strictly as data. Hashes on the same date are unordered.
+    let cursor = kind == ProviderKind::CursorCli;
+    let latest = if cursor {
+        body.split_once("https://downloads.cursor.com/lab/")?
+            .1
+            .split_once('/')?
+            .0
+            .to_owned()
+    } else {
+        serde_json::from_str::<Value>(body)
+            .ok()?
+            .get("version")?
+            .as_str()?
+            .to_owned()
+    };
+    let version = |s: &str| -> Option<[u32; 3]> {
+        let s = s.trim_start_matches('v');
+        let numbers = if cursor {
+            let (date, hash) = s.split_once('-')?;
+            if hash.is_empty() || !hash.bytes().all(|c| c.is_ascii_hexdigit()) {
+                return None;
+            }
+            date
+        } else {
+            s
+        };
+        let mut parts = numbers.split('.');
+        let value = [
+            parts.next()?.parse().ok()?,
+            parts.next()?.parse().ok()?,
+            parts.next()?.parse().ok()?,
+        ];
+        parts.next().is_none().then_some(value)
+    };
+    let current = installed.split_whitespace().find_map(version)?;
+    (version(&latest)? > current).then_some(latest)
+}
+
 pub struct CliProvider {
     kind: ProviderKind,
     model: String,
@@ -293,24 +470,8 @@ impl CliProvider {
                     .arg(dir);
             }
             ProviderKind::OpenCodeCli => {
-                let cfg = dir.join("config");
-                std::fs::create_dir(&cfg)?;
-                // Auth remains in OpenCode's data store; isolate global/project
-                // customizations and plugins from the selected text.
-                cmd.env("XDG_CONFIG_HOME", &cfg)
-                    .env("OPENCODE_CONFIG_DIR", &cfg)
-                    .env_remove("OPENCODE_CONFIG")
-                    .env(
-                        "OPENCODE_CONFIG_CONTENT",
-                        r#"{"permission":{"*":"deny"},"share":"disabled"}"#,
-                    )
-                    .env("OPENCODE_PERMISSION", r#"{"*":"deny"}"#)
-                    // Built-in plugins include OAuth adapters. --pure disables
-                    // external plugins without removing those auth providers.
-                    .env_remove("OPENCODE_DISABLE_DEFAULT_PLUGINS")
-                    .env("OPENCODE_DISABLE_CLAUDE_CODE", "true")
-                    .env("OPENCODE_DISABLE_EXTERNAL_SKILLS", "true")
-                    .args(["run", "--format", "json", "--pure", "--dir"])
+                isolate_opencode(&mut cmd, dir)?;
+                cmd.args(["run", "--format", "json", "--pure", "--dir"])
                     .arg(dir);
             }
             _ => return Err(failure("Not an external CLI provider.")),
@@ -532,6 +693,92 @@ mod tests {
         std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
         path
+    }
+
+    #[tokio::test]
+    #[ignore = "checks public CLI version feeds"]
+    async fn public_cli_release_feeds_are_readable() {
+        for (kind, baseline) in [
+            (ProviderKind::ClaudeCli, "0.0.0"),
+            (ProviderKind::CursorCli, "0000.00.00-abc"),
+            (ProviderKind::OpenCodeCli, "0.0.0"),
+        ] {
+            assert!(
+                available_update(kind, baseline).await.is_some(),
+                "Could not read the {} release feed",
+                label(kind)
+            );
+        }
+    }
+
+    #[test]
+    fn update_checks_compare_versions_without_guessing_at_unknown_formats() {
+        let latest = r#"{"version":"2.10.0"}"#;
+        assert_eq!(
+            newer_version(ProviderKind::ClaudeCli, "2.9.9 (Claude Code)", latest).as_deref(),
+            Some("2.10.0")
+        );
+        assert_eq!(
+            newer_version(ProviderKind::OpenCodeCli, "opencode v2.10.1", latest),
+            None
+        );
+        assert_eq!(newer_version(ProviderKind::ClaudeCli, "1.0.0", "{}"), None);
+        let installer = "https://downloads.cursor.com/lab/2026.10.02-abcd/os/";
+        assert!(newer_version(ProviderKind::CursorCli, "2026.09.30-0123", installer).is_some());
+        assert!(newer_version(ProviderKind::CursorCli, "2026.10.02-0123", installer).is_none());
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn opencode_requests_a_fresh_catalog_when_supported() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = script(
+            dir.path(),
+            r#"case "$*" in
+"models --help") echo '  --pure   --refresh   --verbose' ;;
+"models --pure --refresh") echo 'vendor/new' ;;
+*) exit 1 ;;
+esac"#,
+        );
+        assert_eq!(
+            list_models(ProviderKind::OpenCodeCli, Some(&path))
+                .await
+                .unwrap(),
+            ["vendor/new"]
+        );
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn catalog_commands_use_only_listing_flags_and_accept_unfamiliar_ids() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = script(
+            dir.path(),
+            r#"test "$#" = 1 && test "$NO_COLOR" = 1 || exit 1
+case "$1" in
+--list-models) printf 'Available models\n\nauto - Auto (default)\nfuture-beta - New Model\nTip: pick one\n' ;;
+models) test -d "$OPENCODE_CONFIG_DIR" || exit 1; printf 'vendor/future:free\nvendor/future:free\n' ;;
+*) exit 1 ;;
+esac"#,
+        );
+        assert_eq!(
+            list_models(ProviderKind::CursorCli, Some(&path))
+                .await
+                .unwrap(),
+            ["auto", "future-beta"]
+        );
+        assert_eq!(
+            list_models(ProviderKind::OpenCodeCli, Some(&path))
+                .await
+                .unwrap(),
+            ["vendor/future:free"]
+        );
+        assert!(list_models(ProviderKind::ClaudeCli, Some(&path))
+            .await
+            .unwrap()
+            .contains(&"sonnet".to_owned()));
+        assert!(parse_cli_models(ProviderKind::CursorCli, "id - Name\nnew | Changed").is_err());
+        assert!(parse_cli_models(ProviderKind::OpenCodeCli, "bad/line with spaces").is_err());
     }
 
     #[cfg(unix)]
