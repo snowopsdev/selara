@@ -315,7 +315,7 @@ impl AppConfig {
     }
 
     /// Replace one section of the config from JSON and leave the rest untouched.
-    /// `section` is `general`, `provider`, `provider_enabled`, `commands`, or `limits`; `value` is the
+    /// `section` is `general`, `provider`, `codex_home`, `provider_enabled`, `commands`, or `limits`; `value` is the
     /// JSON the Settings UI holds for that tab. Used for partial saves so two
     /// writers (the Settings app and `serve`) do not clobber each other's fields.
     pub fn apply_section(
@@ -356,6 +356,21 @@ impl AppConfig {
                 self.provider_connections.insert(next.connection_key(), next.clone());
                 self.provider = next;
             }
+            "codex_home" => {
+                // Shared-account discovery reads the active provider's home.
+                // Keep the current provider and model until setup is complete.
+                let home: Option<PathBuf> = serde_json::from_value(value).map_err(bad)?;
+                if home.as_ref().is_some_and(|path| !path.is_absolute()) {
+                    return Err(CoreError::Config("Codex home must be an absolute path.".into()));
+                }
+                self.provider.codex_home = home.clone();
+                if let Some(saved) = self.provider_connections.get_mut(&self.provider.connection_key()) {
+                    saved.codex_home = home.clone();
+                }
+                if let Some(chat) = self.provider_connections.get_mut("open_ai_compatible:chatgpt") {
+                    chat.codex_home = home;
+                }
+            }
             "provider_enabled" => {
                 #[derive(Deserialize)]
                 #[serde(deny_unknown_fields)]
@@ -391,7 +406,7 @@ impl AppConfig {
             "limits" => self.limits = serde_json::from_value(value).map_err(bad)?,
             other => {
                 return Err(CoreError::Config(format!(
-                    "unknown config section `{other}` (expected general, provider, provider_enabled, commands, or limits)"
+                    "unknown config section `{other}` (expected general, provider, codex_home, provider_enabled, commands, or limits)"
                 )))
             }
         }
@@ -1550,6 +1565,24 @@ auth = "chatgpt"
             Some("com.apple.Terminal")
         ));
     }
+    #[test]
+    fn saving_codex_home_does_not_activate_an_incomplete_connection() {
+        let mut cfg = AppConfig::default();
+        let active = cfg.provider.clone();
+        let home = tempfile::tempdir().unwrap();
+        cfg.apply_section("codex_home", serde_json::json!(home.path()))
+            .unwrap();
+        assert_eq!(cfg.provider.codex_home.as_deref(), Some(home.path()));
+        assert_eq!(cfg.provider.connection_key(), active.connection_key());
+        assert_eq!(cfg.provider.model, active.model);
+        assert!(cfg
+            .apply_section("codex_home", serde_json::json!("relative"))
+            .is_err());
+        cfg.apply_section("codex_home", serde_json::Value::Null)
+            .unwrap();
+        assert_eq!(cfg.provider.codex_home, None);
+    }
+
     #[test]
     fn provider_connections_retain_settings_when_switching_and_round_trip() {
         let mut cfg = AppConfig::default();

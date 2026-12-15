@@ -415,6 +415,12 @@
         cfg.provider = next;
         break;
       }
+      case "codex_home":
+        cfg.provider.codex_home = value;
+        for (const key of [connectionKey(cfg.provider), "open_ai_compatible:chatgpt"]) {
+          if (cfg.provider_connections?.[key]) cfg.provider_connections[key].codex_home = value;
+        }
+        break;
       case "provider_enabled": {
         const key = connectionKey(value);
         cfg.provider_connections = cfg.provider_connections || {};
@@ -438,7 +444,7 @@
         cfg.limits = clone(value);
         break;
       default:
-        throw "unknown config section `" + section + "` (expected general, provider, provider_enabled, commands, or limits)";
+        throw "unknown config section `" + section + "` (expected general, provider, codex_home, provider_enabled, commands, or limits)";
     }
     return clone(cfg);
   }
@@ -483,7 +489,11 @@
       case "chatgpt_login_cancel": return null;
       case "chatgpt_logout": state.auth = clone(signedOut); return clone(state.auth);
       case "list_chatgpt_models_cmd": return ["gpt-5.4", "gpt-5.4-mini", "gpt-5.4-codex"];
+      case "model_catalog_scope": return "mock-" + args.kind + "-" + args.auth;
       case "list_provider_models_cmd":
+        if (args.kind === "claude_cli") return ["opus", "sonnet", "haiku", "fable", "best"];
+        if (args.kind === "cursor_cli") return ["auto", "composer", "gpt-5.4"];
+        if (args.kind === "open_code_cli") return ["opencode/big-pickle", "openai/gpt-5.4"];
         if (args.kind === "anthropic") return ["claude-opus-5", "claude-sonnet-5", "claude-haiku-4-5"];
         if (args.kind === "open_router") return ["anthropic/claude-opus-5", "openai/gpt-5.4", "google/gemini-2.5-pro"];
         return ["gpt-5.4", "gpt-5.4-mini", "gpt-4o-mini"];

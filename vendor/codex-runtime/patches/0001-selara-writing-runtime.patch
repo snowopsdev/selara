@@ -1,1112 +1,1516 @@
 diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
-index 19885ae..dad43a2 100644
+index abceb93..003e820 100644
 --- a/codex-rs/Cargo.lock
 +++ b/codex-rs/Cargo.lock
-@@ -268,7 +268,7 @@ checksum = "2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3"
+@@ -295,7 +295,7 @@ checksum = "2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3"
  
  [[package]]
  name = "app_test_support"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -1893,7 +1893,7 @@ dependencies = [
+@@ -554,7 +554,7 @@ dependencies = [
+  "futures-lite",
+  "parking",
+  "polling",
+- "rustix 1.1.4",
++ "rustix",
+  "slab",
+  "windows-sys 0.61.2",
+ ]
+@@ -585,7 +585,7 @@ dependencies = [
+  "cfg-if",
+  "event-listener",
+  "futures-lite",
+- "rustix 1.1.4",
++ "rustix",
+ ]
  
  [[package]]
- name = "codex-agent-extension"
--version = "0.0.0"
-+version = "0.160.1"
- dependencies = [
-  "anyhow",
-  "codex-core",
-@@ -1905,7 +1905,7 @@ dependencies = [
+@@ -611,7 +611,7 @@ dependencies = [
+  "cfg-if",
+  "futures-core",
+  "futures-io",
+- "rustix 1.1.4",
++ "rustix",
+  "signal-hook-registry",
+  "slab",
+  "windows-sys 0.61.2",
+@@ -1270,26 +1270,6 @@ dependencies = [
+  "serde",
+ ]
+ 
+-[[package]]
+-name = "bindgen"
+-version = "0.72.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "993776b509cfb49c750f11b8f07a46fa23e0a1386ffc01fb1e7d343efc387895"
+-dependencies = [
+- "bitflags 2.13.1",
+- "cexpr",
+- "clang-sys",
+- "itertools 0.13.0",
+- "log",
+- "prettyplease",
+- "proc-macro2",
+- "quote",
+- "regex",
+- "rustc-hash",
+- "shlex",
+- "syn 2.0.117",
+-]
+-
+ [[package]]
+ name = "bit-set"
+ version = "0.5.3"
+@@ -1588,16 +1568,6 @@ version = "0.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ade8366b8bd5ba243f0a58f036cc0ca8a2f069cff1a2351ef1cac6b083e16fc0"
+ 
+-[[package]]
+-name = "calendrical_calculations"
+-version = "0.2.4"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "5abbd6eeda6885048d357edc66748eea6e0268e3dd11f326fff5bd248d779c26"
+-dependencies = [
+- "core_maths",
+- "displaydoc",
+-]
+-
+ [[package]]
+ name = "cap-fs-ext"
+ version = "3.4.6"
+@@ -1622,7 +1592,7 @@ dependencies = [
+  "io-lifetimes",
+  "ipnet",
+  "maybe-owned",
+- "rustix 1.1.4",
++ "rustix",
+  "rustix-linux-procfs",
+  "windows-sys 0.59.0",
+  "winx",
+@@ -1637,7 +1607,7 @@ dependencies = [
+  "cap-primitives",
+  "io-extras",
+  "io-lifetimes",
+- "rustix 1.1.4",
++ "rustix",
+ ]
+ 
+ [[package]]
+@@ -1691,15 +1661,6 @@ dependencies = [
+  "subtle",
+ ]
+ 
+-[[package]]
+-name = "cexpr"
+-version = "0.6.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6fac387a98bb7c37292057cffc56d62ecb629900026402633ae9160df93a8766"
+-dependencies = [
+- "nom 7.1.3",
+-]
+-
+ [[package]]
+ name = "cfg-expr"
+ version = "0.20.9"
+@@ -1821,17 +1782,6 @@ dependencies = [
+  "inout 0.2.2",
+ ]
+ 
+-[[package]]
+-name = "clang-sys"
+-version = "1.8.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "0b023947811758c97c59bf9d1c188fd619ad4718dcaa767947df1cadb14f39f4"
+-dependencies = [
+- "glob",
+- "libc",
+- "libloading",
+-]
+-
+ [[package]]
+ name = "clap"
+ version = "4.5.58"
+@@ -1950,7 +1900,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-graph-store"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-protocol",
   "codex-state",
-@@ -1920,7 +1920,7 @@ dependencies = [
+@@ -1965,7 +1915,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-identity"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -1940,7 +1940,7 @@ dependencies = [
+@@ -1985,7 +1935,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-message-board-client"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -1960,7 +1960,7 @@ dependencies = [
+@@ -2008,7 +1958,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-message-board-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
-  "base64 0.22.1",
-  "caseless",
-@@ -1983,7 +1983,7 @@ dependencies = [
+  "codex-agent-message-board-client",
+  "codex-config",
+@@ -2027,7 +1977,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-agent-message-board-host"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "chrono",
+  "codex-agent-message-board-client",
+@@ -2044,7 +1994,7 @@ dependencies = [
  
  [[package]]
  name = "codex-agent-roles"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-config",
   "codex-file-system",
-@@ -1996,7 +1996,7 @@ dependencies = [
+@@ -2057,7 +2007,7 @@ dependencies = [
  
  [[package]]
  name = "codex-analytics"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-app-server-protocol",
-  "codex-git-utils",
-@@ -2018,7 +2018,7 @@ dependencies = [
+  "codex-features",
+@@ -2086,7 +2036,7 @@ dependencies = [
  
  [[package]]
  name = "codex-ansi-escape"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "ansi-to-tui",
-  "ratatui",
-@@ -2027,7 +2027,7 @@ dependencies = [
+  "pretty_assertions",
+@@ -2097,7 +2047,7 @@ dependencies = [
  
  [[package]]
  name = "codex-api"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "assert_matches",
-@@ -2065,7 +2065,7 @@ dependencies = [
+@@ -2138,7 +2088,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -2177,7 +2177,7 @@ dependencies = [
+@@ -2263,7 +2213,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-client"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
+  "codex-api",
   "codex-app-server",
-  "codex-app-server-protocol",
-@@ -2204,7 +2204,7 @@ dependencies = [
+@@ -2303,7 +2253,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-daemon"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "blake3",
-@@ -2229,7 +2229,7 @@ dependencies = [
+@@ -2336,7 +2286,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-protocol"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "codex-app-server-protocol-noop-macros",
-@@ -2263,11 +2263,11 @@ dependencies = [
+  "base64 0.22.1",
+@@ -2371,11 +2321,11 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-protocol-noop-macros"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
+ 
+ [[package]]
+ name = "codex-app-server-remote-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-app-server-protocol",
+  "codex-uds",
+@@ -2395,7 +2345,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-test-client"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "clap",
-@@ -2289,7 +2289,7 @@ dependencies = [
+@@ -2418,7 +2368,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-transport"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
+  "anyhow",
   "axum",
-  "base64 0.22.1",
-@@ -2331,7 +2331,7 @@ dependencies = [
+@@ -2469,7 +2419,7 @@ dependencies = [
  
  [[package]]
  name = "codex-apply-patch"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "assert_cmd",
-@@ -2351,7 +2351,7 @@ dependencies = [
+@@ -2490,7 +2440,7 @@ dependencies = [
  
  [[package]]
  name = "codex-arg0"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-apply-patch",
-@@ -2374,7 +2374,7 @@ dependencies = [
+@@ -2515,7 +2465,7 @@ dependencies = [
  
  [[package]]
  name = "codex-async-utils"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "pretty_assertions",
   "rand 0.9.3",
-@@ -2384,7 +2384,7 @@ dependencies = [
+@@ -2525,7 +2475,7 @@ dependencies = [
  
  [[package]]
  name = "codex-attachment-store"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "pretty_assertions",
   "serde",
-@@ -2394,7 +2394,7 @@ dependencies = [
+@@ -2535,7 +2485,7 @@ dependencies = [
  
  [[package]]
  name = "codex-aws-auth"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "aws-config",
   "aws-credential-types",
-@@ -2420,7 +2420,7 @@ dependencies = [
+@@ -2561,7 +2511,7 @@ dependencies = [
  
  [[package]]
  name = "codex-backend-client"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "codex-api",
-@@ -2440,7 +2440,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -2588,7 +2538,7 @@ dependencies = [
  
  [[package]]
  name = "codex-backend-openapi-models"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "serde",
   "serde_json",
-@@ -2449,7 +2449,7 @@ dependencies = [
+@@ -2597,7 +2547,7 @@ dependencies = [
  
  [[package]]
  name = "codex-build-info"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-install-context",
   "pretty_assertions",
-@@ -2462,7 +2462,7 @@ dependencies = [
+@@ -2610,7 +2560,7 @@ dependencies = [
  
  [[package]]
  name = "codex-bwrap"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "cc",
   "libc",
-@@ -2471,7 +2471,7 @@ dependencies = [
+@@ -2619,7 +2569,7 @@ dependencies = [
  
  [[package]]
  name = "codex-chatgpt"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "clap",
-@@ -2493,7 +2493,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -2643,7 +2593,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cli"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -2594,7 +2594,7 @@ dependencies = [
+@@ -2739,7 +2689,7 @@ dependencies = [
+  "unicode-segmentation",
+  "url",
+  "vt100",
+- "which 8.0.0",
++ "which",
+  "windows-sys 0.61.2",
+  "wiremock",
+  "zstd 0.13.3",
+@@ -2747,7 +2697,7 @@ dependencies = [
  
  [[package]]
  name = "codex-client"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-http-client",
   "eventsource-stream",
-@@ -2608,7 +2608,7 @@ dependencies = [
+@@ -2761,7 +2711,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-cloud-client"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "async-stream",
+@@ -2792,7 +2742,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-config"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "base64 0.22.1",
   "chrono",
-@@ -2634,7 +2634,7 @@ dependencies = [
- 
- [[package]]
- name = "codex-cloud-tasks"
--version = "0.0.0"
-+version = "0.160.1"
- dependencies = [
-  "anyhow",
-  "chrono",
-@@ -2667,7 +2667,7 @@ dependencies = [
- 
- [[package]]
- name = "codex-cloud-tasks-client"
--version = "0.0.0"
-+version = "0.160.1"
- dependencies = [
-  "anyhow",
-  "chrono",
-@@ -2682,7 +2682,7 @@ dependencies = [
- 
- [[package]]
- name = "codex-cloud-tasks-mock-client"
--version = "0.0.0"
-+version = "0.160.1"
- dependencies = [
-  "chrono",
-  "codex-cloud-tasks-client",
-@@ -2691,7 +2691,7 @@ dependencies = [
+@@ -2822,7 +2772,7 @@ dependencies = [
  
  [[package]]
  name = "codex-code-mode"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-code-mode-protocol",
   "codex-http-client",
-@@ -2714,7 +2714,7 @@ dependencies = [
+@@ -2844,41 +2794,9 @@ dependencies = [
+  "uuid",
+ ]
  
- [[package]]
- name = "codex-code-mode-host"
+-[[package]]
+-name = "codex-code-mode-host"
 -version = "0.0.0"
-+version = "0.160.1"
- dependencies = [
-  "anyhow",
-  "axum",
-@@ -2743,7 +2743,7 @@ dependencies = [
- 
+-dependencies = [
+- "anyhow",
+- "axum",
+- "clap",
+- "codex-code-mode",
+- "codex-code-mode-protocol",
+- "codex-code-mode-runtime",
+- "codex-core",
+- "codex-http-client",
+- "codex-otel",
+- "codex-otel-trace-websocket",
+- "codex-plugin-host",
+- "codex-protocol",
+- "codex-utils-cargo-bin",
+- "codex-utils-process",
+- "futures",
+- "pretty_assertions",
+- "prost",
+- "serde_json",
+- "tempfile",
+- "tokio",
+- "tokio-stream",
+- "tokio-util",
+- "tonic",
+- "tracing",
+- "tracing-subscriber",
+- "uuid",
+-]
+-
  [[package]]
  name = "codex-code-mode-protocol"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-protocol",
   "glob",
-@@ -2761,7 +2761,7 @@ dependencies = [
+@@ -2895,37 +2813,13 @@ dependencies = [
+  "tonic-prost-build",
+ ]
  
- [[package]]
- name = "codex-code-mode-runtime"
+-[[package]]
+-name = "codex-code-mode-runtime"
 -version = "0.0.0"
-+version = "0.160.1"
- dependencies = [
-  "base64 0.22.1",
-  "codex-code-mode-protocol",
-@@ -2779,11 +2779,11 @@ dependencies = [
- 
+-dependencies = [
+- "base64 0.22.1",
+- "codex-code-mode-protocol",
+- "codex-plugin-host",
+- "codex-protocol",
+- "codex-utils-audio",
+- "codex-utils-output-truncation",
+- "codex-utils-string",
+- "deno_core_icudata",
+- "futures",
+- "opentelemetry",
+- "pretty_assertions",
+- "serde",
+- "serde_json",
+- "serde_with",
+- "tokio",
+- "tokio-util",
+- "tracing",
+- "v8",
+-]
+-
  [[package]]
  name = "codex-collaboration-mode-templates"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  
  [[package]]
  name = "codex-config"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2833,7 +2833,7 @@ dependencies = [
+@@ -2980,7 +2874,7 @@ dependencies = [
  
  [[package]]
  name = "codex-config-schema"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "clap",
-@@ -2842,7 +2842,7 @@ dependencies = [
+@@ -2989,7 +2883,7 @@ dependencies = [
  
  [[package]]
  name = "codex-connectors"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "arc-swap",
-@@ -2864,7 +2864,7 @@ dependencies = [
+  "codex-config",
+@@ -3011,7 +2905,7 @@ dependencies = [
  
  [[package]]
  name = "codex-connectors-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-connectors",
   "codex-core-plugins",
-@@ -2878,7 +2878,7 @@ dependencies = [
+@@ -3025,7 +2919,7 @@ dependencies = [
  
  [[package]]
  name = "codex-context-fragments"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-protocol",
-  "codex-utils-string",
-@@ -2888,7 +2888,7 @@ dependencies = [
+  "codex-protocol-test-support",
+@@ -3036,7 +2930,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -3026,7 +3026,7 @@ dependencies = [
+@@ -3193,7 +3087,7 @@ dependencies = [
+  "url",
+  "uuid",
+  "walkdir",
+- "which 8.0.0",
++ "which",
+  "whoami 1.6.1",
+  "windows-sys 0.61.2",
+  "wiremock",
+@@ -3202,7 +3096,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core-api"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-analytics",
   "codex-app-server-protocol",
-@@ -3049,7 +3049,7 @@ dependencies = [
+@@ -3226,7 +3120,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core-plugin-common"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-utils-absolute-path",
   "semver",
-@@ -3060,7 +3060,7 @@ dependencies = [
+@@ -3237,7 +3131,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core-plugins"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "chrono",
-@@ -3116,7 +3116,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -3299,7 +3193,7 @@ dependencies = [
  
  [[package]]
  name = "codex-diagnostics"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "libc",
   "pretty_assertions",
-@@ -3124,7 +3124,7 @@ dependencies = [
+@@ -3307,7 +3201,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-direct-tool-timing"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-utils-critical-path",
+  "pretty_assertions",
+@@ -3318,7 +3212,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-environment-id"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-protocol",
+@@ -3332,7 +3226,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "assert_cmd",
-@@ -3176,7 +3176,7 @@ dependencies = [
+@@ -3370,7 +3264,7 @@ dependencies = [
+  "owo-colors",
+  "predicates",
+  "pretty_assertions",
+- "rustix 1.1.4",
++ "rustix",
+  "serde",
+  "serde_json",
+  "supports-color 3.0.2",
+@@ -3388,7 +3282,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -3244,7 +3244,7 @@ dependencies = [
+@@ -3440,7 +3334,7 @@ dependencies = [
+  "pretty_assertions",
+  "prost",
+  "rcgen",
+- "rustix 1.1.4",
++ "rustix",
+  "rustls",
+  "serde",
+  "serde_json",
+@@ -3463,7 +3357,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-exec-server-cli"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "assert_matches",
+@@ -3507,7 +3401,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server-protocol"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "base64 0.22.1",
   "codex-file-system",
-@@ -3260,7 +3260,7 @@ dependencies = [
+@@ -3525,7 +3419,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server-test-support"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-exec-server",
-@@ -3275,7 +3275,7 @@ dependencies = [
+@@ -3540,7 +3434,7 @@ dependencies = [
  
  [[package]]
  name = "codex-execpolicy"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "clap",
-@@ -3293,7 +3293,7 @@ dependencies = [
+@@ -3559,7 +3453,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-execpolicy-rules"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "caseless",
+  "codex-utils-absolute-path",
+@@ -3572,7 +3466,7 @@ dependencies = [
  
  [[package]]
  name = "codex-experimental-api-macros"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "proc-macro2",
   "quote",
-@@ -3302,7 +3302,7 @@ dependencies = [
+@@ -3581,7 +3475,7 @@ dependencies = [
  
  [[package]]
  name = "codex-extension-api"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-api",
   "codex-config",
-@@ -3324,7 +3324,7 @@ dependencies = [
+@@ -3604,7 +3498,7 @@ dependencies = [
  
  [[package]]
  name = "codex-extension-items"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-utils-absolute-path",
-  "pretty_assertions",
-@@ -3336,7 +3336,7 @@ dependencies = [
+  "codex-utils-path-uri",
+@@ -3618,7 +3512,7 @@ dependencies = [
  
  [[package]]
  name = "codex-external-agent-migration"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "chrono",
   "codex-analytics",
-@@ -3366,7 +3366,7 @@ dependencies = [
+@@ -3649,7 +3543,7 @@ dependencies = [
  
  [[package]]
  name = "codex-features"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
-  "codex-network-proxy",
+  "codex-network-policy-types",
   "codex-protocol",
-@@ -3379,7 +3379,7 @@ dependencies = [
+@@ -3663,7 +3557,7 @@ dependencies = [
  
  [[package]]
  name = "codex-feedback"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -3404,7 +3404,7 @@ dependencies = [
+@@ -3691,7 +3585,7 @@ dependencies = [
  
  [[package]]
  name = "codex-file-search"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "clap",
-@@ -3420,7 +3420,7 @@ dependencies = [
+@@ -3708,21 +3602,21 @@ dependencies = [
  
  [[package]]
  name = "codex-file-system"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "bytes",
   "codex-protocol",
-@@ -3432,7 +3432,7 @@ dependencies = [
+  "codex-utils-absolute-path",
+  "codex-utils-path-uri",
+  "futures",
+- "rustix 1.1.4",
++ "rustix",
+  "serde",
+  "tokio",
+ ]
  
  [[package]]
  name = "codex-file-watcher"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "notify",
   "pretty_assertions",
-@@ -3443,7 +3443,7 @@ dependencies = [
+@@ -3733,7 +3627,7 @@ dependencies = [
  
  [[package]]
  name = "codex-git-attribution"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-backend-client",
   "codex-extension-api",
-@@ -3456,7 +3456,7 @@ dependencies = [
+@@ -3750,7 +3644,7 @@ dependencies = [
  
  [[package]]
  name = "codex-git-utils"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3483,7 +3483,7 @@ dependencies = [
+@@ -3778,7 +3672,7 @@ dependencies = [
  
  [[package]]
  name = "codex-goal-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3508,7 +3508,7 @@ dependencies = [
+@@ -3803,7 +3697,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-context"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-context-fragments",
   "codex-history",
-@@ -3519,7 +3519,7 @@ dependencies = [
+@@ -3819,7 +3713,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-reviewer"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-analytics",
-@@ -3544,7 +3544,7 @@ dependencies = [
+@@ -3857,7 +3751,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-v2"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "codex-analytics",
-@@ -3580,7 +3580,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -3902,7 +3796,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-guardian-v3"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "chrono",
+@@ -3944,7 +3838,7 @@ dependencies = [
  
  [[package]]
  name = "codex-history"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-protocol",
-@@ -3592,7 +3592,7 @@ dependencies = [
+@@ -3960,7 +3854,7 @@ dependencies = [
  
  [[package]]
  name = "codex-history-notes-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-analytics",
   "codex-client",
-@@ -3617,7 +3617,7 @@ dependencies = [
+@@ -3988,7 +3882,7 @@ dependencies = [
  
  [[package]]
  name = "codex-home"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-extension-api",
   "codex-utils-absolute-path",
-@@ -3629,7 +3629,7 @@ dependencies = [
+@@ -4000,7 +3894,7 @@ dependencies = [
  
  [[package]]
  name = "codex-hooks"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "async-channel",
-@@ -3657,7 +3657,7 @@ dependencies = [
+@@ -4030,7 +3924,7 @@ dependencies = [
  
  [[package]]
  name = "codex-http-client"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "bytes",
   "codex-utils-cargo-bin",
-@@ -3693,7 +3693,7 @@ dependencies = [
+@@ -4071,7 +3965,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-http-headers-helper"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-utils-process",
+@@ -4084,7 +3978,7 @@ dependencies = [
  
  [[package]]
  name = "codex-image-generation-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "base64 0.22.1",
   "codex-api",
-@@ -3721,7 +3721,7 @@ dependencies = [
+@@ -4115,7 +4009,7 @@ dependencies = [
  
  [[package]]
  name = "codex-install-context"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-utils-absolute-path",
   "codex-utils-home-dir",
-@@ -3734,7 +3734,7 @@ dependencies = [
+@@ -4128,7 +4022,7 @@ dependencies = [
  
  [[package]]
  name = "codex-keyring-store"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "keyring",
   "pretty_assertions",
-@@ -3745,7 +3745,7 @@ dependencies = [
+@@ -4139,7 +4033,7 @@ dependencies = [
  
  [[package]]
  name = "codex-linux-sandbox"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
+  "async-lock",
   "clap",
-  "codex-core",
-@@ -3773,7 +3773,7 @@ dependencies = [
+@@ -4160,7 +4054,7 @@ dependencies = [
+  "libc",
+  "pretty_assertions",
+  "rand 0.9.3",
+- "rustix 1.1.4",
++ "rustix",
+  "seccompiler",
+  "serde",
+  "serde_json",
+@@ -4175,7 +4069,7 @@ dependencies = [
  
  [[package]]
  name = "codex-lmstudio"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-core",
   "codex-http-client",
-@@ -3787,7 +3787,7 @@ dependencies = [
+@@ -4184,13 +4078,13 @@ dependencies = [
+  "serde_json",
+  "tokio",
+  "tracing",
+- "which 8.0.0",
++ "which",
+  "wiremock",
+ ]
  
  [[package]]
  name = "codex-login"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -3831,7 +3831,7 @@ dependencies = [
+@@ -4239,7 +4133,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mcp"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -3871,7 +3871,7 @@ dependencies = [
+@@ -4295,7 +4189,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mcp-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "axum",
-@@ -3904,7 +3904,7 @@ dependencies = [
+@@ -4328,7 +4222,7 @@ dependencies = [
  
  [[package]]
  name = "codex-memories-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-core",
   "codex-extension-api",
-@@ -3926,7 +3926,7 @@ dependencies = [
+@@ -4350,7 +4244,7 @@ dependencies = [
  
  [[package]]
  name = "codex-memories-read"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-protocol",
   "codex-shell-command",
-@@ -3936,7 +3936,7 @@ dependencies = [
+@@ -4360,7 +4254,7 @@ dependencies = [
  
  [[package]]
  name = "codex-memories-write"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "chrono",
-@@ -3973,7 +3973,7 @@ dependencies = [
+  "base64 0.22.1",
+@@ -4400,7 +4294,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mermaid"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "insta",
   "pretty_assertions",
-@@ -3982,7 +3982,7 @@ dependencies = [
+@@ -4409,7 +4303,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-message-board"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "caseless",
+@@ -4435,7 +4329,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-message-board-mcp"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -4468,7 +4362,7 @@ dependencies = [
  
  [[package]]
  name = "codex-message-history"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-config",
   "memchr",
-@@ -3996,7 +3996,7 @@ dependencies = [
+@@ -4482,7 +4376,7 @@ dependencies = [
  
  [[package]]
  name = "codex-model-provider"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
+  "anyhow",
   "base64 0.22.1",
-  "chrono",
-@@ -4029,7 +4029,7 @@ dependencies = [
+@@ -4522,7 +4416,7 @@ dependencies = [
  
  [[package]]
  name = "codex-model-provider-info"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-client",
-  "codex-protocol",
-@@ -4047,7 +4047,7 @@ dependencies = [
+  "codex-http-client",
+@@ -4540,7 +4434,7 @@ dependencies = [
  
  [[package]]
  name = "codex-models-manager"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "chrono",
   "codex-http-client",
-@@ -4066,7 +4066,7 @@ dependencies = [
+@@ -4561,7 +4455,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-multi-env-copy-file"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-config",
+@@ -4587,7 +4481,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mxc-sandbox"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "appcontainer_common",
-@@ -4088,7 +4088,7 @@ dependencies = [
+  "codex-network-proxy",
+@@ -4607,7 +4501,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-network-policy-types"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "schemars 0.8.22",
+  "serde",
+@@ -4615,7 +4509,7 @@ dependencies = [
  
  [[package]]
  name = "codex-network-proxy"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "base64 0.22.1",
-@@ -4137,7 +4137,7 @@ dependencies = [
+  "aws-credential-types",
+@@ -4669,7 +4563,7 @@ dependencies = [
  
  [[package]]
  name = "codex-ollama"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "assert_matches",
   "async-stream",
-@@ -4157,7 +4157,7 @@ dependencies = [
+@@ -4690,7 +4584,7 @@ dependencies = [
  
  [[package]]
  name = "codex-otel"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
+  "arc-swap",
   "bytes",
-  "chrono",
-@@ -4194,7 +4194,7 @@ dependencies = [
+@@ -4734,7 +4628,7 @@ dependencies = [
  
  [[package]]
  name = "codex-otel-trace-websocket"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4205,7 +4205,7 @@ dependencies = [
+@@ -4745,7 +4639,7 @@ dependencies = [
  
  [[package]]
  name = "codex-plugin"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-config",
   "codex-core-plugin-common",
-@@ -4220,7 +4220,7 @@ dependencies = [
+@@ -4760,7 +4654,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-plugin-archive-verification"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "app_test_support",
+@@ -4789,7 +4683,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-plugin-host"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-utils-cargo-bin",
+  "codex-utils-process",
+@@ -4806,7 +4700,7 @@ dependencies = [
  
  [[package]]
  name = "codex-process-hardening"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "libc",
   "pretty_assertions",
-@@ -4228,7 +4228,7 @@ dependencies = [
+@@ -4814,7 +4708,7 @@ dependencies = [
  
  [[package]]
  name = "codex-prompts"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-collaboration-mode-templates",
-@@ -4245,7 +4245,7 @@ dependencies = [
+@@ -4834,7 +4728,7 @@ dependencies = [
  
  [[package]]
  name = "codex-protocol"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "chardetng",
-@@ -4289,7 +4289,7 @@ dependencies = [
+@@ -4882,14 +4776,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-protocol-test-support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+ ]
  
  [[package]]
  name = "codex-queue-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-core",
-@@ -4310,7 +4310,7 @@ dependencies = [
+@@ -4911,7 +4805,7 @@ dependencies = [
  
  [[package]]
  name = "codex-realtime-webrtc"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-build-info",
-@@ -4328,7 +4328,7 @@ dependencies = [
+@@ -4930,7 +4824,7 @@ dependencies = [
  
  [[package]]
  name = "codex-response-debug-context"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "base64 0.22.1",
   "codex-api",
-@@ -4339,7 +4339,7 @@ dependencies = [
+@@ -4942,7 +4836,7 @@ dependencies = [
  
  [[package]]
  name = "codex-responses-api-proxy"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "clap",
-@@ -4356,7 +4356,7 @@ dependencies = [
+  "bytes",
+@@ -4966,7 +4860,7 @@ dependencies = [
  
  [[package]]
  name = "codex-rmcp-client"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4405,7 +4405,7 @@ dependencies = [
+@@ -5012,14 +4906,14 @@ dependencies = [
+  "urlencoding",
+  "uuid",
+  "webbrowser",
+- "which 8.0.0",
++ "which",
+  "windows-sys 0.61.2",
+  "wiremock",
+ ]
  
  [[package]]
  name = "codex-rollout"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -4433,7 +4433,7 @@ dependencies = [
+@@ -5053,7 +4947,7 @@ dependencies = [
  
  [[package]]
  name = "codex-rollout-trace"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-code-mode",
-@@ -4449,7 +4449,7 @@ dependencies = [
+@@ -5072,7 +4966,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-runtime-agent-instance"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "base64 0.22.1",
+  "bytes",
+@@ -5101,7 +4995,7 @@ dependencies = [
  
  [[package]]
  name = "codex-sandboxing"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-mxc-sandbox",
-@@ -4476,7 +4476,7 @@ dependencies = [
+@@ -5124,12 +5018,12 @@ dependencies = [
+  "tempfile",
+  "tokio",
+  "tracing",
+- "which 8.0.0",
++ "which",
+ ]
  
  [[package]]
  name = "codex-secrets"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "age",
   "anyhow",
-@@ -4497,7 +4497,7 @@ dependencies = [
+@@ -5150,7 +5044,7 @@ dependencies = [
  
  [[package]]
  name = "codex-shell-command"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -4520,7 +4520,7 @@ dependencies = [
- 
- [[package]]
- name = "codex-shell-escalation"
--version = "0.0.0"
-+version = "0.160.1"
- dependencies = [
-  "anyhow",
-  "clap",
-@@ -4540,7 +4540,7 @@ dependencies = [
+@@ -5168,13 +5062,13 @@ dependencies = [
+  "tree-sitter-bash",
+  "tree-sitter-powershell",
+  "url",
+- "which 8.0.0",
++ "which",
+  "windows-sys 0.61.2",
+ ]
  
  [[package]]
  name = "codex-skills"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-protocol",
   "codex-shell-command",
-@@ -4557,7 +4557,7 @@ dependencies = [
+@@ -5191,7 +5085,7 @@ dependencies = [
  
  [[package]]
  name = "codex-skills-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "assert_matches",
   "blake3",
-@@ -4594,7 +4594,7 @@ dependencies = [
+@@ -5230,7 +5124,7 @@ dependencies = [
  
  [[package]]
  name = "codex-state"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -4620,7 +4620,7 @@ dependencies = [
+@@ -5261,7 +5155,7 @@ dependencies = [
  
  [[package]]
- name = "codex-stdio-to-uds"
+ name = "codex-statsig"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "codex-uds",
-@@ -4632,7 +4632,7 @@ dependencies = [
+  "bytes",
+@@ -5285,7 +5179,7 @@ dependencies = [
  
  [[package]]
  name = "codex-tcp-tunnel"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -4653,7 +4653,7 @@ dependencies = [
+@@ -5311,7 +5205,7 @@ dependencies = [
  
  [[package]]
  name = "codex-terminal-detection"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "pretty_assertions",
-  "tracing",
-@@ -4661,7 +4661,7 @@ dependencies = [
+  "supports-color 3.0.2",
+@@ -5320,7 +5214,7 @@ dependencies = [
  
  [[package]]
  name = "codex-test-binary-support"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-arg0",
   "tempfile",
-@@ -4669,7 +4669,7 @@ dependencies = [
+@@ -5328,7 +5222,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-thread-context-ids"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "codex-thread-context-ids-test-support",
+@@ -5338,14 +5232,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-thread-context-ids-test-support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-thread-context-ids",
+ ]
  
  [[package]]
  name = "codex-thread-manager-sample"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "clap",
-@@ -4680,7 +4680,7 @@ dependencies = [
+@@ -5356,7 +5250,7 @@ dependencies = [
  
  [[package]]
  name = "codex-thread-store"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
+  "caseless",
   "chrono",
-  "codex-app-server-protocol",
-@@ -4711,7 +4711,7 @@ dependencies = [
+@@ -5389,14 +5283,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-tool-call-id"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "serde",
+ ]
  
  [[package]]
  name = "codex-tools"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "bitflags 2.13.1",
-  "codex-code-mode",
-@@ -4737,7 +4737,7 @@ dependencies = [
+  "codex-attachment-store",
+@@ -5422,7 +5316,7 @@ dependencies = [
  
  [[package]]
  name = "codex-tui"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -4863,7 +4863,7 @@ dependencies = [
+@@ -5558,7 +5452,7 @@ dependencies = [
+  "vt100",
+  "vtparse",
+  "webbrowser",
+- "which 8.0.0",
++ "which",
+  "windows-sys 0.61.2",
+  "winsplit",
+  "wiremock",
+@@ -5568,7 +5462,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-turn-milestones"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "codex-protocol",
+  "pretty_assertions",
+@@ -5576,7 +5470,7 @@ dependencies = [
  
  [[package]]
  name = "codex-uds"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "async-io",
   "libc",
-@@ -4877,7 +4877,7 @@ dependencies = [
+@@ -5590,7 +5484,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-user-input"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "anyhow",
+  "codex-protocol",
+@@ -5604,7 +5498,7 @@ dependencies = [
  
  [[package]]
  name = "codex-user-verification"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "base64 0.22.1",
-  "core-foundation 0.10.1",
-@@ -4897,7 +4897,7 @@ dependencies = [
+  "block2",
+@@ -5625,7 +5519,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-absolute-path"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "dirs",
   "dunce",
-@@ -4911,14 +4911,14 @@ dependencies = [
+@@ -5639,14 +5533,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-approval-presets"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-protocol",
  ]
@@ -1114,170 +1518,198 @@ index 19885ae..dad43a2 100644
  [[package]]
  name = "codex-utils-audio"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "base64 0.22.1",
   "codex-protocol",
-@@ -4932,7 +4932,7 @@ dependencies = [
+@@ -5661,7 +5555,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-cache"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "lru",
   "sha1 0.10.6",
-@@ -4941,7 +4941,7 @@ dependencies = [
+@@ -5670,7 +5564,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-cached-str"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "schemars 0.8.22",
+  "serde",
+@@ -5681,7 +5575,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-cargo-bin"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "assert_cmd",
   "runfiles",
-@@ -4950,7 +4950,7 @@ dependencies = [
+@@ -5690,7 +5584,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-cli"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "clap",
   "codex-protocol",
-@@ -4962,15 +4962,15 @@ dependencies = [
+@@ -5702,25 +5596,25 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-critical-path"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+ ]
  
  [[package]]
  name = "codex-utils-elapsed"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  
  [[package]]
  name = "codex-utils-fuzzy-match"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
+ dependencies = [
+  "nucleo",
+ ]
  
  [[package]]
  name = "codex-utils-git-discovery"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-git-utils",
   "codex-utils-absolute-path",
-@@ -4983,7 +4983,7 @@ dependencies = [
+@@ -5733,14 +5627,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-head-tail-buffer"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "pretty_assertions",
+ ]
  
  [[package]]
  name = "codex-utils-home-dir"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-utils-absolute-path",
   "dirs",
-@@ -4993,7 +4993,7 @@ dependencies = [
+@@ -5750,7 +5644,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-image"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "base64 0.22.1",
-  "codex-utils-cache",
-@@ -5007,7 +5007,7 @@ dependencies = [
+  "blake3",
+@@ -5766,7 +5660,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-json-to-toml"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "pretty_assertions",
   "serde_json",
-@@ -5016,7 +5016,7 @@ dependencies = [
+@@ -5775,7 +5669,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-utils-model-facing-id"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "blake3",
+  "pretty_assertions",
+@@ -5788,7 +5682,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-oss"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
-  "codex-core",
+  "codex-http-client",
   "codex-lmstudio",
-@@ -5026,7 +5026,7 @@ dependencies = [
+@@ -5800,7 +5694,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-output-truncation"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-protocol",
   "codex-utils-string",
-@@ -5035,7 +5035,7 @@ dependencies = [
+@@ -5810,7 +5704,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-path"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-utils-absolute-path",
   "dunce",
-@@ -5046,7 +5046,7 @@ dependencies = [
+@@ -5821,7 +5715,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-path-uri"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "base64 0.22.1",
   "codex-utils-absolute-path",
-@@ -5062,7 +5062,7 @@ dependencies = [
+@@ -5837,7 +5731,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-plugins"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
-  "codex-exec-server",
   "codex-exec-server-protocol",
-@@ -5076,7 +5076,7 @@ dependencies = [
+  "codex-utils-absolute-path",
+@@ -5847,7 +5741,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-process"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "pretty_assertions",
   "tokio",
-@@ -5084,7 +5084,7 @@ dependencies = [
+@@ -5855,7 +5749,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-pty"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
-  "ctor 0.6.3",
-@@ -5102,7 +5102,7 @@ dependencies = [
- 
- [[package]]
- name = "codex-utils-readiness"
--version = "0.0.0"
-+version = "0.160.1"
- dependencies = [
-  "assert_matches",
-  "thiserror 2.0.18",
-@@ -5112,7 +5112,7 @@ dependencies = [
+  "codex-utils-cargo-bin",
+@@ -5875,7 +5769,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-redacted-string"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "schemars 0.8.22",
   "serde",
-@@ -5120,14 +5120,14 @@ dependencies = [
+@@ -5883,14 +5777,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-rustls-provider"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "rustls",
  ]
@@ -1285,25 +1717,25 @@ index 19885ae..dad43a2 100644
  [[package]]
  name = "codex-utils-sandbox-summary"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-protocol",
   "codex-utils-absolute-path",
-@@ -5137,7 +5137,7 @@ dependencies = [
+@@ -5900,7 +5794,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-sleep-inhibitor"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "core-foundation 0.9.4",
   "libc",
-@@ -5147,14 +5147,14 @@ dependencies = [
+@@ -5910,14 +5804,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-stream-parser"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1311,115 +1743,389 @@ index 19885ae..dad43a2 100644
  [[package]]
  name = "codex-utils-string"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "pretty_assertions",
   "regex-lite",
-@@ -5164,14 +5164,14 @@ dependencies = [
+@@ -5927,22 +5821,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-template"
 -version = "0.0.0"
-+version = "0.160.1"
- dependencies = [
-  "pretty_assertions",
- ]
- 
- [[package]]
- name = "codex-v8-poc"
+-dependencies = [
+- "pretty_assertions",
+-]
+-
+-[[package]]
+-name = "codex-v8-poc"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "pretty_assertions",
-  "v8",
-@@ -5179,7 +5179,7 @@ dependencies = [
+- "v8",
+ ]
  
  [[package]]
  name = "codex-voice-host"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-install-context",
-@@ -5206,7 +5206,7 @@ dependencies = [
+@@ -5971,7 +5857,7 @@ dependencies = [
  
  [[package]]
  name = "codex-web-search-extension"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-api",
   "codex-core",
-@@ -5228,7 +5228,7 @@ dependencies = [
+@@ -5995,7 +5881,7 @@ dependencies = [
  
  [[package]]
  name = "codex-websocket-auth"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -5247,7 +5247,7 @@ dependencies = [
+@@ -6014,7 +5900,7 @@ dependencies = [
  
  [[package]]
  name = "codex-websocket-client"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "codex-http-client",
   "codex-utils-rustls-provider",
-@@ -5263,7 +5263,7 @@ dependencies = [
+@@ -6031,7 +5917,7 @@ dependencies = [
  
  [[package]]
  name = "codex-windows-sandbox"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -5291,7 +5291,7 @@ dependencies = [
+@@ -6061,7 +5947,7 @@ dependencies = [
  
  [[package]]
  name = "codex-windows-sandbox-service"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-cloud-config",
-@@ -5308,7 +5308,7 @@ dependencies = [
+@@ -6079,14 +5965,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-windows-sandbox-test-support"
+-version = "0.0.0"
++version = "0.177.4"
+ dependencies = [
+  "dirs",
+ ]
  
  [[package]]
  name = "codex-workload-identity"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
+  "base64 0.22.1",
   "codex-http-client",
-  "pretty_assertions",
-@@ -5323,7 +5323,7 @@ dependencies = [
+@@ -6108,7 +5994,7 @@ dependencies = [
  
  [[package]]
  name = "codex-worktree"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "codex-git-utils",
-@@ -5563,7 +5563,7 @@ dependencies = [
+@@ -6372,18 +6258,9 @@ version = "0.8.7"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
  
+-[[package]]
+-name = "core_maths"
+-version = "0.1.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "77745e017f5edba1a9c1d854f6f3a52dac8a12dd5af5d2f54aecf61e43d80d30"
+-dependencies = [
+- "libm",
+-]
+-
  [[package]]
  name = "core_test_support"
 -version = "0.0.0"
-+version = "0.160.1"
++version = "0.177.4"
  dependencies = [
   "anyhow",
   "assert_cmd",
-@@ -13835,6 +13835,28 @@ dependencies = [
+@@ -6598,7 +6475,7 @@ dependencies = [
+  "futures-core",
+  "mio",
+  "parking_lot",
+- "rustix 1.1.4",
++ "rustix",
+  "signal-hook",
+  "signal-hook-mio",
+  "winapi",
+@@ -7097,12 +6974,6 @@ version = "0.3.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "5729f5117e208430e437df2f4843f5e5952997175992d1414f94c57d61e270b4"
+ 
+-[[package]]
+-name = "deno_core_icudata"
+-version = "0.78.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b963d2d79672b4c379e4511acccd27bb35b4c1b32a93f596d52ff14a064293bc"
+-
+ [[package]]
+ name = "der"
+ version = "0.7.10"
+@@ -7269,38 +7140,6 @@ dependencies = [
+  "zeroize",
+ ]
+ 
+-[[package]]
+-name = "diplomat"
+-version = "0.15.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7935649d00000f5c5d735448ad3dc07b9738160727017914cf42138b8e8e6611"
+-dependencies = [
+- "diplomat_core",
+- "proc-macro2",
+- "quote",
+- "syn 2.0.117",
+-]
+-
+-[[package]]
+-name = "diplomat-runtime"
+-version = "0.15.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "970ac38ad677632efcee6d517e783958da9bc78ec206d8d5e35b459ffc5e4864"
+-
+-[[package]]
+-name = "diplomat_core"
+-version = "0.15.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9cf41b94101a4bce993febaf0098092b0bb31deaf0ecaf6e0a2562465f61b383"
+-dependencies = [
+- "proc-macro2",
+- "quote",
+- "serde",
+- "smallvec",
+- "strck",
+- "syn 2.0.117",
+-]
+-
+ [[package]]
+ name = "dirs"
+ version = "6.0.0"
+@@ -7855,7 +7694,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "0ce92ff622d6dadf7349484f42c93271a0d49b7cc4d466a936405bacbe10aa78"
+ dependencies = [
+  "cfg-if",
+- "rustix 1.1.4",
++ "rustix",
+  "windows-sys 0.59.0",
+ ]
+ 
+@@ -8104,7 +7943,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "94e7099f6313ecacbe1256e8ff9d617b75d1bcb16a6fddef94866d225a01a14a"
+ dependencies = [
+  "io-lifetimes",
+- "rustix 1.1.4",
++ "rustix",
+  "windows-sys 0.59.0",
+ ]
+ 
+@@ -8123,16 +7962,6 @@ dependencies = [
+  "libc",
+ ]
+ 
+-[[package]]
+-name = "fslock"
+-version = "0.2.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "04412b8935272e3a9bae6f48c7bfff74c2911f60525404edfdd28e49884c3bfb"
+-dependencies = [
+- "libc",
+- "winapi",
+-]
+-
+ [[package]]
+ name = "futures"
+ version = "0.3.34"
+@@ -8286,7 +8115,7 @@ version = "1.1.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1bd49230192a3797a9a4d6abe9b3eed6f7fa4c8a8a4947977c6f80025f92cbd8"
+ dependencies = [
+- "rustix 1.1.4",
++ "rustix",
+  "windows-link",
+ ]
+ 
+@@ -9214,15 +9043,6 @@ dependencies = [
+  "system-deps",
+ ]
+ 
+-[[package]]
+-name = "gzip-header"
+-version = "1.0.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "95cc527b92e6029a62960ad99aa8a6660faa4555fe5f731aab13aa6a921795a2"
+-dependencies = [
+- "crc32fast",
+-]
+-
+ [[package]]
+ name = "h2"
+ version = "0.4.19"
+@@ -9832,28 +9652,6 @@ dependencies = [
+  "cc",
+ ]
+ 
+-[[package]]
+-name = "icu_calendar"
+-version = "2.2.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "a2b2acc6263f494f1df50685b53ff8e57869e47d5c6fe39c23d518ae9a4f3e45"
+-dependencies = [
+- "calendrical_calculations",
+- "displaydoc",
+- "icu_calendar_data",
+- "icu_locale",
+- "icu_locale_core",
+- "icu_provider",
+- "tinystr",
+- "zerovec",
+-]
+-
+-[[package]]
+-name = "icu_calendar_data"
+-version = "2.2.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "118577bcf3a0fa7c6ac0a7d6e951814da84ee56b9b1f68fb4d8d10b08cefaf4d"
+-
+ [[package]]
+ name = "icu_collections"
+ version = "2.2.0"
+@@ -10304,15 +10102,6 @@ version = "1.70.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+ 
+-[[package]]
+-name = "itertools"
+-version = "0.13.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186"
+-dependencies = [
+- "either",
+-]
+-
+ [[package]]
+ name = "itertools"
+ version = "0.14.0"
+@@ -10337,12 +10126,6 @@ version = "1.0.17"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "92ecc6618181def0457392ccd0ee51198e065e016d1d527a7ac1b6dc7c1f09d2"
+ 
+-[[package]]
+-name = "ixdtf"
+-version = "0.6.4"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "84de9d95a6d2547d9b77ee3f25fa0ee32e3c3a6484d47a55adebc0439c077992"
+-
+ [[package]]
+ name = "jiff"
+ version = "0.2.38"
+@@ -10713,12 +10496,6 @@ dependencies = [
+  "libc",
+ ]
+ 
+-[[package]]
+-name = "linux-raw-sys"
+-version = "0.4.15"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab"
+-
+ [[package]]
+ name = "linux-raw-sys"
+ version = "0.12.1"
+@@ -12483,7 +12260,7 @@ dependencies = [
+  "concurrent-queue",
+  "hermit-abi",
+  "pin-project-lite",
+- "rustix 1.1.4",
++ "rustix",
+  "windows-sys 0.61.2",
+ ]
+ 
+@@ -13813,16 +13590,6 @@ dependencies = [
+  "web-sys",
+ ]
+ 
+-[[package]]
+-name = "resb"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "22d392791f3c6802a1905a509e9d1a6039cbbcb5e9e00e5a6d3661f7c874f390"
+-dependencies = [
+- "potential_utf",
+- "serde_core",
+-]
+-
+ [[package]]
+ name = "resolv-conf"
+ version = "0.7.6"
+@@ -14284,19 +14051,6 @@ dependencies = [
+  "nom 7.1.3",
+ ]
+ 
+-[[package]]
+-name = "rustix"
+-version = "0.38.44"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "fdb5bc1ae2baa591800df16c9ca78619bf65c0488b41b96ccec5d11220d8c154"
+-dependencies = [
+- "bitflags 2.13.1",
+- "errno",
+- "libc",
+- "linux-raw-sys 0.4.15",
+- "windows-sys 0.59.0",
+-]
+-
+ [[package]]
+ name = "rustix"
+ version = "1.1.4"
+@@ -14306,7 +14060,7 @@ dependencies = [
+  "bitflags 2.13.1",
+  "errno",
+  "libc",
+- "linux-raw-sys 0.12.1",
++ "linux-raw-sys",
+  "windows-sys 0.61.2",
+ ]
+ 
+@@ -14317,7 +14071,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2fc84bf7e9aa16c4f2c758f27412dc9841341e16aa682d9c7ac308fe3ee12056"
+ dependencies = [
+  "once_cell",
+- "rustix 1.1.4",
++ "rustix",
+ ]
+ 
+ [[package]]
+@@ -14693,6 +14447,28 @@ dependencies = [
   "libc",
  ]
  
 +[[package]]
 +name = "selara-codex"
-+version = "0.160.1"
++version = "0.177.4"
 +dependencies = [
 + "anyhow",
 + "codex-api",
@@ -1441,9 +2147,215 @@ index 19885ae..dad43a2 100644
 +
  [[package]]
  name = "self_cell"
- version = "0.10.3"
+ version = "1.2.2"
+@@ -15655,15 +15431,6 @@ dependencies = [
+  "serde_json",
+ ]
+ 
+-[[package]]
+-name = "strck"
+-version = "1.0.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "42316e70da376f3d113a68d138a60d8a9883c604fe97942721ec2068dab13a9f"
+-dependencies = [
+- "unicode-ident",
+-]
+-
+ [[package]]
+ name = "streaming-iterator"
+ version = "0.1.9"
+@@ -16068,44 +15835,10 @@ dependencies = [
+  "fastrand",
+  "getrandom 0.4.2",
+  "once_cell",
+- "rustix 1.1.4",
++ "rustix",
+  "windows-sys 0.61.2",
+ ]
+ 
+-[[package]]
+-name = "temporal_capi"
+-version = "0.2.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8a2a1f001e756a9f5f2d175a9965c4c0b3a054f09f30de3a75ab49765f2deb36"
+-dependencies = [
+- "diplomat",
+- "diplomat-runtime",
+- "icu_calendar",
+- "icu_locale_core",
+- "num-traits",
+- "temporal_rs",
+- "timezone_provider",
+- "writeable",
+- "zoneinfo64",
+-]
+-
+-[[package]]
+-name = "temporal_rs"
+-version = "0.2.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9a902a45282e5175186b21d355efc92564601efe6e2d92818dc9e333d50bd4de"
+-dependencies = [
+- "calendrical_calculations",
+- "core_maths",
+- "icu_calendar",
+- "icu_locale_core",
+- "ixdtf",
+- "num-traits",
+- "timezone_provider",
+- "tinystr",
+- "writeable",
+-]
+-
+ [[package]]
+ name = "termcolor"
+ version = "1.4.1"
+@@ -16123,7 +15856,7 @@ checksum = "9048a889effe34a5cddee0af7f53285198b16dca3be510858d38dfdb3e62a04e"
+ dependencies = [
+  "bitflags 2.13.1",
+  "parking_lot",
+- "rustix 1.1.4",
++ "rustix",
+  "signal-hook",
+  "windows-sys 0.61.2",
+ ]
+@@ -16134,7 +15867,7 @@ version = "0.4.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "60b8cb979cb11c32ce1603f8137b22262a9d131aaa5c37b5678025f22b8becd0"
+ dependencies = [
+- "rustix 1.1.4",
++ "rustix",
+  "windows-sys 0.60.2",
+ ]
+ 
+@@ -16428,18 +16161,6 @@ dependencies = [
+  "time-core",
+ ]
+ 
+-[[package]]
+-name = "timezone_provider"
+-version = "0.2.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c48f9b04628a2b813051e4dfe97c65281e49625eabd09ec343190e31e399a8c2"
+-dependencies = [
+- "tinystr",
+- "zerotrie",
+- "zerovec",
+- "zoneinfo64",
+-]
+-
+ [[package]]
+ name = "tiny_http"
+ version = "0.12.0"
+@@ -17355,22 +17076,6 @@ dependencies = [
+  "wasm-bindgen",
+ ]
+ 
+-[[package]]
+-name = "v8"
+-version = "152.2.0"
+-source = "git+https://github.com/openai-oss-forks/rusty_v8.git?rev=90a65f887a0c0f048f3784afbcb320b373c8a2e0#90a65f887a0c0f048f3784afbcb320b373c8a2e0"
+-dependencies = [
+- "bindgen",
+- "bitflags 2.13.1",
+- "fslock",
+- "gzip-header",
+- "home",
+- "miniz_oxide",
+- "paste",
+- "temporal_capi",
+- "which 6.0.3",
+-]
+-
+ [[package]]
+ name = "valuable"
+ version = "0.1.1"
+@@ -17627,7 +17332,7 @@ checksum = "fee64194ccd96bf648f42a65a7e589547096dfa702f7cadef84347b66ad164f9"
+ dependencies = [
+  "cc",
+  "downcast-rs",
+- "rustix 1.1.4",
++ "rustix",
+  "smallvec",
+  "wayland-sys",
+ ]
+@@ -17639,7 +17344,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "b8e6faa537fbb6c186cb9f1d41f2f811a4120d1b57ec61f50da451a0c5122bec"
+ dependencies = [
+  "bitflags 2.13.1",
+- "rustix 1.1.4",
++ "rustix",
+  "wayland-backend",
+  "wayland-scanner",
+ ]
+@@ -17839,18 +17544,6 @@ dependencies = [
+  "wezterm-dynamic",
+ ]
+ 
+-[[package]]
+-name = "which"
+-version = "6.0.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b4ee928febd44d98f2f459a4a79bd4d928591333a494a10a868418ac1b39cf1f"
+-dependencies = [
+- "either",
+- "home",
+- "rustix 0.38.44",
+- "winsafe",
+-]
+-
+ [[package]]
+ name = "which"
+ version = "8.0.0"
+@@ -17858,7 +17551,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d3fabb953106c3c8eea8306e4393700d7657561cb43122571b172bbfb7c7ba1d"
+ dependencies = [
+  "env_home",
+- "rustix 1.1.4",
++ "rustix",
+  "winsafe",
+ ]
+ 
+@@ -18551,7 +18244,7 @@ dependencies = [
+  "libc",
+  "log",
+  "os_pipe",
+- "rustix 1.1.4",
++ "rustix",
+  "thiserror 2.0.18",
+  "tree_magic_mini",
+  "wayland-backend",
+@@ -18573,7 +18266,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9993aa5be5a26815fe2c3eacfc1fde061fc1a1f094bf1ad2a18bf9c495dd7414"
+ dependencies = [
+  "gethostname",
+- "rustix 1.1.4",
++ "rustix",
+  "x11rb-protocol",
+ ]
+ 
+@@ -18892,19 +18585,6 @@ version = "1.0.19"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3ff05f8caa9038894637571ae6b9e29466c1f4f829d26c9b28f869a29cbe3445"
+ 
+-[[package]]
+-name = "zoneinfo64"
+-version = "0.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ed6eb2607e906160c457fd573e9297e65029669906b9ac8fb1b5cd5e055f0705"
+-dependencies = [
+- "calendrical_calculations",
+- "icu_locale_core",
+- "potential_utf",
+- "resb",
+- "serde",
+-]
+-
+ [[package]]
+ name = "zopfli"
+ version = "0.8.3"
 diff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml
-index 5007982..efd9d17 100644
+index e148737..eac00ef 100644
 --- a/codex-rs/Cargo.toml
 +++ b/codex-rs/Cargo.toml
 @@ -1,5 +1,6 @@
@@ -1453,11 +2365,64 @@ index 5007982..efd9d17 100644
      "aws-auth",
      "analytics",
      "agent-graph-store",
+@@ -29,9 +30,7 @@ members = [
+     "install-context",
+     "codex-backend-openapi-models",
+     "code-mode",
+-    "code-mode-host",
+     "code-mode-protocol",
+-    "code-mode-runtime",
+     "plugin-host",
+     "codex-home",
+     "cloud-config",
+@@ -122,7 +121,6 @@ members = [
+     "user-verification",
+     "tool-call-id",
+     "tools",
+-    "v8-poc",
+     "websocket-auth",
+     "websocket-client",
+     "windows-sandbox-rs/tests/support",
+@@ -711,7 +709,6 @@ sqlx-core = { git = "https://github.com/transact-rs/sqlx", rev = "10462fa4414c6c
+ sqlx-sqlite = { git = "https://github.com/transact-rs/sqlx", rev = "10462fa4414c6c7f1ed1d39bb31678e3b726878c" }
+ tokio-tungstenite = { git = "https://github.com/openai-oss-forks/tokio-tungstenite", rev = "7a920470d62138955446b64220c7609e46ad770e" }
+ tungstenite = { git = "https://github.com/openai-oss-forks/tungstenite-rs", rev = "e19950ef7828cb311e6d51a6bedcebf0192e055c" }
+-v8 = { git = "https://github.com/openai-oss-forks/rusty_v8.git", rev = "90a65f887a0c0f048f3784afbcb320b373c8a2e0" }
+ 
+ # Uncomment to debug local changes.
+ # rmcp = { path = "../../rust-sdk/crates/rmcp" }
+diff --git a/codex-rs/core/src/context/world_state/top_level_tools.rs b/codex-rs/core/src/context/world_state/top_level_tools.rs
+index 12e4d43..0980b31 100644
+--- a/codex-rs/core/src/context/world_state/top_level_tools.rs
++++ b/codex-rs/core/src/context/world_state/top_level_tools.rs
+@@ -501,7 +501,7 @@ impl TopLevelToolsState {
+ pub(crate) struct IncrementalToolsUpdate<'a>(pub(crate) Cow<'a, str>);
+ 
+ impl IncrementalToolsUpdate<'_> {
+-    pub(crate) const KIND: &str = "tools.incremental_update";
++    pub(crate) const KIND: &'static str = "tools.incremental_update";
+ }
+ 
+ impl ContextualUserFragment for IncrementalToolsUpdate<'_> {
+diff --git a/codex-rs/feedback/src/lib.rs b/codex-rs/feedback/src/lib.rs
+index b816cbf..e5148a5 100644
+--- a/codex-rs/feedback/src/lib.rs
++++ b/codex-rs/feedback/src/lib.rs
+@@ -377,7 +377,8 @@ impl RingBuffer {
+             return;
+         }
+ 
+-        self.buf.retain_back(self.max - data.len());
++        let excess = self.buf.len().saturating_sub(self.max - data.len());
++        self.buf.drain(..excess);
+         self.buf.extend(data.iter().copied());
+     }
+ 
 diff --git a/codex-rs/login/Cargo.toml b/codex-rs/login/Cargo.toml
-index 8772f46..4279a35 100644
+index 03ee834..d572f49 100644
 --- a/codex-rs/login/Cargo.toml
 +++ b/codex-rs/login/Cargo.toml
-@@ -7,7 +7,11 @@ license.workspace = true
+@@ -7,6 +7,9 @@ license.workspace = true
  [lints]
  workspace = true
  
@@ -1465,19 +2430,19 @@ index 8772f46..4279a35 100644
 +selara-test-support = []
 +
  [dependencies]
-+tempfile = { workspace = true }
  codex-utils-process = { workspace = true }
- base64 = { workspace = true }
- chrono = { workspace = true, features = ["serde"] }
+ anyhow = { workspace = true }
 diff --git a/codex-rs/login/src/auth/manager.rs b/codex-rs/login/src/auth/manager.rs
-index 14cfee9..1b156c5 100644
+index 5f05ec3..c0d6d24 100644
 --- a/codex-rs/login/src/auth/manager.rs
 +++ b/codex-rs/login/src/auth/manager.rs
-@@ -57,6 +57,12 @@ pub use crate::auth::storage::AuthDotJson;
+@@ -73,8 +73,14 @@ pub use crate::auth::storage::AgentIdentityStorage;
+ pub use crate::auth::storage::AuthDotJson;
  pub use crate::auth::storage::AuthKeyringBackendKind;
  use crate::auth::storage::AuthStorageBackend;
- use crate::auth::storage::create_auth_storage;
 +use crate::auth::storage::acquire_auth_refresh_lock;
+ use crate::auth::storage::auth_storage_commit_guard;
+ use crate::auth::storage::create_auth_storage;
 +pub use crate::auth::storage::enable_auth_persistence_locking;
 +pub use crate::auth::storage::logout_selara_all_stores;
 +#[cfg(feature = "selara-test-support")]
@@ -1486,87 +2451,43 @@ index 14cfee9..1b156c5 100644
  use crate::default_client::create_client;
  use crate::default_client::create_default_auth_client;
  use crate::oauth::ErrorBodyLimit;
-@@ -1596,29 +1602,62 @@ async fn load_auth(
- }
- 
- // Persist refreshed tokens into auth storage and update last_refresh.
-+#[cfg(test)]
- fn persist_tokens(
-     storage: &Arc<dyn AuthStorageBackend>,
-     id_token: Option<String>,
-     access_token: Option<String>,
-     refresh_token: Option<String>,
- ) -> std::io::Result<AuthDotJson> {
--    let mut auth_dot_json = storage
--        .load()?
--        .ok_or(std::io::Error::other("Token data is not available."))?;
-+    persist_tokens_checked(storage, id_token, access_token, refresh_token, None, None)
+@@ -1270,6 +1276,22 @@ pub fn save_auth(
+     auth: &AuthDotJson,
+     auth_credentials_store_mode: AuthCredentialsStoreMode,
+     keyring_backend_kind: AuthKeyringBackendKind,
++) -> std::io::Result<()> {
++    save_auth_guarded(
++        codex_home,
++        auth,
++        auth_credentials_store_mode,
++        keyring_backend_kind,
++        None,
++    )
 +}
- 
--    let tokens = auth_dot_json.tokens.get_or_insert_with(TokenData::default);
--    if let Some(id_token) = id_token {
--        tokens.id_token = parse_chatgpt_jwt_claims(&id_token).map_err(std::io::Error::other)?;
--    }
--    if let Some(access_token) = access_token {
--        tokens.access_token = access_token;
--    }
--    if let Some(refresh_token) = refresh_token {
--        tokens.refresh_token = refresh_token;
--    }
--    auth_dot_json.last_refresh = Some(Utc::now());
--    storage.save(&auth_dot_json)?;
--    Ok(auth_dot_json)
-+fn persist_tokens_checked(
-+    storage: &Arc<dyn AuthStorageBackend>,
-+    id_token: Option<String>,
-+    access_token: Option<String>,
-+    refresh_token: Option<String>,
-+    expected_account_id: Option<&str>,
-+    expected_refresh_token: Option<&str>,
-+) -> std::io::Result<AuthDotJson> {
-+    let expected_account_id = expected_account_id.map(ToOwned::to_owned);
-+    let expected_refresh_token = if crate::auth::storage::auth_persistence_locking_enabled() {
-+        expected_refresh_token.map(ToOwned::to_owned)
-+    } else {
-+        None
-+    };
-+    storage.update(Box::new(move |auth_dot_json| {
-+        if let Some(expected_refresh_token) = expected_refresh_token.as_deref() {
-+            let tokens = auth_dot_json
-+                .tokens
-+                .as_ref()
-+                .ok_or_else(|| std::io::Error::other(REFRESH_TOKEN_ACCOUNT_MISMATCH_MESSAGE))?;
-+            let account_matches = expected_account_id
-+                .as_deref()
-+                .zip(tokens.account_id.as_deref())
-+                .is_some_and(|(expected, actual)| expected == actual);
-+            if tokens.refresh_token != expected_refresh_token || !account_matches {
-+                return Err(std::io::Error::other(
-+                    REFRESH_TOKEN_ACCOUNT_MISMATCH_MESSAGE,
-+                ));
-+            }
-+        }
-+        let tokens = auth_dot_json.tokens.get_or_insert_with(TokenData::default);
-+        if let Some(id_token) = id_token {
-+            tokens.id_token = parse_chatgpt_jwt_claims(&id_token).map_err(std::io::Error::other)?;
-+        }
-+        if let Some(access_token) = access_token {
-+            tokens.access_token = access_token;
-+        }
-+        if let Some(refresh_token) = refresh_token {
-+            tokens.refresh_token = refresh_token;
-+        }
-+        auth_dot_json.last_refresh = Some(Utc::now());
-+        Ok(())
-+    }))?;
-+    storage
-+        .load()?
-+        .ok_or_else(|| std::io::Error::other("Token data is not available."))
++
++pub(crate) fn save_auth_guarded(
++    codex_home: &Path,
++    auth: &AuthDotJson,
++    auth_credentials_store_mode: AuthCredentialsStoreMode,
++    keyring_backend_kind: AuthKeyringBackendKind,
++    guard: Option<&LoginPersistenceGuard>,
+ ) -> std::io::Result<()> {
+     let storage = create_auth_storage(
+         codex_home.to_path_buf(),
+@@ -1277,7 +1299,10 @@ pub fn save_auth(
+         keyring_backend_kind,
+     );
+     let _commit = storage.lock_for_write()?;
+-    storage.save(auth)
++    match guard {
++        Some(guard) => storage.save_guarded(auth, guard),
++        None => storage.save(auth),
++    }
  }
  
- // Requests refreshed ChatGPT OAuth tokens from the auth service using a refresh token.
-@@ -2810,6 +2849,14 @@ impl AuthManager {
-         Ok(manager)
+ /// Load the raw stored auth payload without applying environment overrides.
+@@ -3533,6 +3558,14 @@ impl AuthManager {
+         Ok(Arc::new(manager))
      }
  
 +    /// Builds the manager used by Selara's writing mode. This deliberately
@@ -1574,76 +2495,55 @@ index 14cfee9..1b156c5 100644
 +    /// persistence coordination for OAuth callbacks, refresh, and logout.
 +    pub async fn shared_for_selara_writing(auth_config: AuthConfig) -> Arc<Self> {
 +        enable_auth_persistence_locking();
-+        Arc::new(Self::new_from_auth_config(auth_config, false).await)
++        Arc::new(Self::new_from_auth_config(auth_config, false, None).await)
 +    }
 +
      pub fn unauthorized_recovery(self: &Arc<Self>) -> UnauthorizedRecovery {
          UnauthorizedRecovery::new(Arc::clone(self))
      }
-@@ -3094,13 +3141,43 @@ impl AuthManager {
-         auth: &ChatgptAuth,
-         refresh_token: String,
+@@ -3863,6 +3896,38 @@ impl AuthManager {
+         tokens: TokenData,
+         reason: RefreshReason,
      ) -> Result<(), RefreshTokenError> {
-+        let expected_refresh_token = refresh_token.clone();
-+        let refresh_lock_home = self.codex_home.clone();
-+        let _refresh_operation_lock =
-+            tokio::task::spawn_blocking(move || acquire_auth_refresh_lock(&refresh_lock_home))
-+                .await
-+                .map_err(|err| RefreshTokenError::Transient(std::io::Error::other(err)))??;
-+        if crate::auth::storage::auth_persistence_locking_enabled() {
-+            // Reload after acquiring the cross-process refresh lock. A waiter
-+            // must never send a refresh token another process already rotated.
-+            let current = auth.storage().load()?.and_then(|stored| stored.tokens);
-+            let expected_account = auth
-+                .current_token_data()
-+                .and_then(|tokens| tokens.account_id);
-+            let current = current
-+                .ok_or_else(|| std::io::Error::other("Authentication changed before refresh"))?;
-+            if current.account_id != expected_account {
-+                return Err(
-+                    std::io::Error::other("Authentication account changed before refresh").into(),
-+                );
++        // Upstream protects persistence. Also serialize Selara's exchanges so a
++        // second process never sends an already rotated refresh token.
++        let home = self.codex_home.clone();
++        let storage = Arc::clone(auth.storage());
++        let (_refresh_lock, current) = tokio::task::spawn_blocking(move || {
++            let lock = acquire_auth_refresh_lock(&home)?;
++            let current = if lock.is_some() {
++                let stored = storage
++                    .load_account_grant()?
++                    .and_then(|auth| auth.tokens)
++                    .ok_or_else(|| {
++                        std::io::Error::other("Authentication changed before refresh")
++                    })?;
++                Some(stored)
++            } else {
++                None
++            };
++            Ok::<_, std::io::Error>((lock, current))
++        })
++        .await
++        .map_err(std::io::Error::other)??;
++        if let Some(current) = current {
++            if !same_login_for_persistence(&tokens, &current) {
++                return Err(std::io::Error::other(REFRESH_TOKEN_ACCOUNT_MISMATCH_MESSAGE).into());
 +            }
-+            if current.refresh_token != refresh_token {
++            if current.refresh_token != tokens.refresh_token
++                || current.access_token != tokens.access_token
++            {
 +                self.reload().await;
 +                return Ok(());
 +            }
 +        }
-         let refresh_response = request_chatgpt_token_refresh(refresh_token, auth.client()).await?;
- 
--        persist_tokens(
-+        let expected_account_id = auth
-+            .current_token_data()
-+            .and_then(|tokens| tokens.account_id);
-+        persist_tokens_checked(
-             auth.storage(),
-             refresh_response.id_token,
-             refresh_response.access_token,
-             refresh_response.refresh_token,
-+            expected_account_id.as_deref(),
-+            Some(&expected_refresh_token),
-         )
-         .map_err(RefreshTokenError::from)?;
-         self.reload().await;
-@@ -3133,3 +3210,22 @@ mod change_state_tests;
+         let endpoint = refresh_token_endpoint(tokens.oauth_provenance.as_ref());
+         let client_id = tokens
+             .oauth_provenance
+@@ -3961,3 +4026,7 @@ mod account_user_id_tests;
  #[cfg(test)]
- #[path = "account_user_id_tests.rs"]
- mod account_user_id_tests;
-+
-+
-+pub(crate) fn save_auth_guarded(
-+    home: &Path,
-+    auth: &AuthDotJson,
-+    mode: AuthCredentialsStoreMode,
-+    backend: AuthKeyringBackendKind,
-+    guard: Option<&LoginPersistenceGuard>,
-+) -> std::io::Result<()> {
-+    let storage = create_auth_storage(home.to_path_buf(), mode, backend);
-+    match guard {
-+        Some(guard) => storage.save_guarded(auth, guard),
-+        None => storage.save(auth),
-+    }
-+}
+ #[path = "source_tests.rs"]
+ mod source_tests;
 +
 +#[cfg(test)]
 +#[path = "selara_process_tests.rs"]
@@ -1925,23 +2825,13 @@ index 0000000..1407393
 +    );
 +}
 diff --git a/codex-rs/login/src/auth/storage.rs b/codex-rs/login/src/auth/storage.rs
-index 8a9d75f..0d0f387 100644
+index 5c1a8fc..efa5d56 100644
 --- a/codex-rs/login/src/auth/storage.rs
 +++ b/codex-rs/login/src/auth/storage.rs
-@@ -164,7 +164,26 @@ pub(super) fn delete_file_if_exists(codex_home: &Path) -> std::io::Result<bool>
+@@ -229,6 +229,15 @@ pub(super) trait AuthStorageBackend: Debug + Send + Sync {
+         }
+         self.save(auth)
      }
- }
- 
-+type AuthUpdater = Box<dyn FnOnce(&mut AuthDotJson) -> std::io::Result<()> + Send>;
-+
- pub(super) trait AuthStorageBackend: Debug + Send + Sync {
-+    fn update(&self, updater: AuthUpdater) -> std::io::Result<()> {
-+        let mut auth = self
-+            .load()?
-+            .ok_or(std::io::Error::other("Token data is not available."))?;
-+        updater(&mut auth)?;
-+        self.save(&auth)
-+    }
 +    fn save_guarded(
 +        &self,
 +        _auth: &AuthDotJson,
@@ -1951,46 +2841,33 @@ index 8a9d75f..0d0f387 100644
 +            "Guarded authentication persistence is unavailable",
 +        ))
 +    }
-+
-     fn load(&self) -> std::io::Result<Option<AuthDotJson>>;
-     fn save(&self, auth: &AuthDotJson) -> std::io::Result<()>;
      fn delete(&self) -> std::io::Result<bool>;
-@@ -210,6 +229,9 @@ impl AuthStorageBackend for FileAuthStorage {
-             std::fs::create_dir_all(parent)?;
-         }
-         let json_data = serde_json::to_string_pretty(auth_dot_json)?;
-+        if auth_persistence_locking_enabled() {
-+            return atomic_auth_write(&self.codex_home, "auth.json", json_data.as_bytes());
-+        }
-         let mut options = OpenOptions::new();
-         options.truncate(true).write(true).create(true);
-         #[cfg(unix)]
-@@ -514,7 +536,8 @@ fn create_auth_storage_with_store(
-     keyring_store: Arc<dyn KeyringStore>,
-     keyring_backend_kind: AuthKeyringBackendKind,
- ) -> Arc<dyn AuthStorageBackend> {
--    match mode {
-+    let home = codex_home.clone();
-+    let backend: Arc<dyn AuthStorageBackend> = match mode {
-         AuthCredentialsStoreMode::File => Arc::new(FileAuthStorage::new(codex_home)),
-         AuthCredentialsStoreMode::Keyring => {
-             create_keyring_auth_storage(codex_home, keyring_store, keyring_backend_kind)
-@@ -525,6 +548,14 @@ fn create_auth_storage_with_store(
-             keyring_backend_kind,
+ }
+ 
+@@ -725,11 +734,19 @@ fn create_auth_storage_with_store(
          )),
          AuthCredentialsStoreMode::Ephemeral => Arc::new(EphemeralAuthStorage::new(codex_home)),
-+    };
+     };
+-    storage_commit::wrap(
++    let backend = storage_commit::wrap(
+         storage_telemetry::observe(storage, mode, keyring_backend_kind),
+-        commit_home,
++        commit_home.clone(),
+         mode,
+-    )
++    );
 +    if auth_persistence_locking_enabled() {
 +        Arc::new(LockedAuthStorage {
-+            codex_home: home,
++            codex_home: commit_home,
 +            backend,
 +        })
 +    } else {
 +        backend
-     }
++    }
  }
  
-@@ -546,3 +577,184 @@ fn create_keyring_auth_storage(
+ fn create_keyring_auth_storage(
+@@ -755,3 +772,194 @@ fn create_keyring_auth_storage(
  #[cfg(test)]
  #[path = "storage_tests.rs"]
  mod tests;
@@ -2011,7 +2888,10 @@ index 8a9d75f..0d0f387 100644
 +    let mut options = OpenOptions::new();
 +    options.create(true).read(true).write(true);
 +    #[cfg(unix)]
-+    options.mode(0o600);
++    {
++        use std::os::unix::fs::OpenOptionsExt;
++        options.mode(0o600);
++    }
 +    let file = options.open(home.canonicalize()?.join(name))?;
 +    file.lock()?;
 +    Ok(file)
@@ -2087,6 +2967,13 @@ index 8a9d75f..0d0f387 100644
 +    backend: Arc<dyn AuthStorageBackend>,
 +}
 +impl AuthStorageBackend for LockedAuthStorage {
++    fn persistent_home(&self) -> Option<&Path> {
++        self.backend.persistent_home()
++    }
++    fn load_account_grant(&self) -> std::io::Result<Option<AuthDotJson>> {
++        let _lock = home_lock(&self.codex_home, ".auth.lock")?;
++        self.backend.load_account_grant()
++    }
 +    fn load(&self) -> std::io::Result<Option<AuthDotJson>> {
 +        let _lock = home_lock(&self.codex_home, ".auth.lock")?;
 +        self.backend.load()
@@ -2102,15 +2989,10 @@ index 8a9d75f..0d0f387 100644
 +        advance_generation(&self.codex_home)?;
 +        self.backend.delete()
 +    }
-+    fn update(&self, updater: AuthUpdater) -> std::io::Result<()> {
++    fn compare_and_save(&self, expected: &AuthDotJson, auth: &AuthDotJson) -> std::io::Result<()> {
 +        let _lock = home_lock(&self.codex_home, ".auth.lock")?;
-+        let mut auth = self
-+            .backend
-+            .load()?
-+            .ok_or(std::io::Error::other("Token data is not available."))?;
-+        updater(&mut auth)?;
 +        advance_generation(&self.codex_home)?;
-+        self.backend.save(&auth)
++        self.backend.compare_and_save(expected, auth)
 +    }
 +    fn save_guarded(
 +        &self,
@@ -2154,8 +3036,13 @@ index 8a9d75f..0d0f387 100644
 +        Box::new(DirectKeyringAuthStorage::new(
 +            home.to_path_buf(),
 +            keyring.clone(),
++            AuthCredentialsStoreMode::Keyring,
 +        )),
-+        Box::new(SecretsKeyringAuthStorage::new(home.to_path_buf(), keyring)),
++        Box::new(SecretsKeyringAuthStorage::new(
++            home.to_path_buf(),
++            keyring,
++            AuthCredentialsStoreMode::Keyring,
++        )),
 +        Box::new(EphemeralAuthStorage::new(home.to_path_buf())),
 +    ];
 +    let mut removed = false;
@@ -2176,13 +3063,13 @@ index 8a9d75f..0d0f387 100644
 +    }
 +}
 diff --git a/codex-rs/login/src/auth/storage_tests.rs b/codex-rs/login/src/auth/storage_tests.rs
-index 79c51c8..7831d72 100644
+index 7da2c9c..44d6202 100644
 --- a/codex-rs/login/src/auth/storage_tests.rs
 +++ b/codex-rs/login/src/auth/storage_tests.rs
-@@ -818,3 +818,43 @@ fn auto_auth_storage_delete_removes_keyring_and_file() -> anyhow::Result<()> {
-     );
-     Ok(())
- }
+@@ -757,3 +757,51 @@ mod policy;
+ 
+ #[path = "storage_error_tests.rs"]
+ mod errors;
 +
 +#[test]
 +fn selara_logout_removes_mixed_official_backends_without_configuration() -> anyhow::Result<()> {
@@ -2190,7 +3077,11 @@ index 79c51c8..7831d72 100644
 +    let keyring = MockKeyringStore::default();
 +    let auth = auth_with_prefix("mixed");
 +    seed_secrets_backend_with_auth(&keyring, home.path(), &auth)?;
-+    let direct = DirectKeyringAuthStorage::new(home.path().into(), Arc::new(keyring.clone()));
++    let direct = DirectKeyringAuthStorage::new(
++        home.path().into(),
++        Arc::new(keyring.clone()),
++        AuthCredentialsStoreMode::Keyring,
++    );
 +    direct.save(&auth)?;
 +    let file = FileAuthStorage::new(home.path().into());
 +    file.save(&auth)?;
@@ -2201,9 +3092,13 @@ index 79c51c8..7831d72 100644
 +    assert!(file.load()?.is_none());
 +    assert!(direct.load()?.is_none());
 +    assert!(
-+        SecretsKeyringAuthStorage::new(home.path().into(), Arc::new(keyring))
-+            .load()?
-+            .is_none()
++        SecretsKeyringAuthStorage::new(
++            home.path().into(),
++            Arc::new(keyring),
++            AuthCredentialsStoreMode::Keyring
++        )
++        .load()?
++        .is_none()
 +    );
 +    Ok(())
 +}
@@ -2224,19 +3119,19 @@ index 79c51c8..7831d72 100644
 +    Ok(())
 +}
 diff --git a/codex-rs/login/src/server.rs b/codex-rs/login/src/server.rs
-index d9dcb32..c0d57bd 100644
+index 98295d8..6b52ad8 100644
 --- a/codex-rs/login/src/server.rs
 +++ b/codex-rs/login/src/server.rs
 @@ -28,7 +28,7 @@ use std::time::Duration;
- 
  use crate::auth::AuthDotJson;
  use crate::auth::AuthKeyringBackendKind;
+ use crate::auth::WorkspaceLogin;
 -use crate::auth::save_auth;
 +use crate::auth::{LoginPersistenceGuard, begin_login_persistence, save_auth_guarded};
  use crate::callback_params::LIFE_SCIENCES_OAUTH_STATE_SUFFIX;
  use crate::callback_params::LoginCallbackResult;
  use crate::callback_params::LoginOnboardingEntrypoint;
-@@ -164,11 +164,15 @@ impl LoginServer {
+@@ -168,11 +168,15 @@ impl LoginServer {
  #[derive(Clone, Debug)]
  pub struct ShutdownHandle {
      shutdown_notify: Arc<tokio::sync::Notify>,
@@ -2252,7 +3147,7 @@ index d9dcb32..c0d57bd 100644
          self.shutdown_notify.notify_one();
      }
  }
-@@ -223,7 +227,9 @@ pub fn run_login_server(opts: ServerOptions) -> io::Result<LoginServer> {
+@@ -228,7 +232,9 @@ pub fn run_login_server(opts: ServerOptions) -> io::Result<LoginServer> {
      };
  
      let shutdown_notify = Arc::new(tokio::sync::Notify::new());
@@ -2261,8 +3156,8 @@ index d9dcb32..c0d57bd 100644
 +        let persistence_guard = persistence_guard.clone();
          let shutdown_notify = shutdown_notify.clone();
          let server = server;
-         tokio::spawn(async move {
-@@ -239,16 +245,18 @@ pub fn run_login_server(opts: ServerOptions) -> io::Result<LoginServer> {
+         let task = async move {
+@@ -244,16 +250,18 @@ pub fn run_login_server(opts: ServerOptions) -> io::Result<LoginServer> {
                          };
  
                          let url_raw = req.url().to_string();
@@ -2285,7 +3180,7 @@ index d9dcb32..c0d57bd 100644
  
                          let exit_result = match response {
                              HandledRequest::Response(response) => {
-@@ -318,7 +326,10 @@ pub fn run_login_server(opts: ServerOptions) -> io::Result<LoginServer> {
+@@ -324,7 +332,10 @@ pub fn run_login_server(opts: ServerOptions) -> io::Result<LoginServer> {
          auth_url,
          actual_port,
          server_handle,
@@ -2297,7 +3192,7 @@ index d9dcb32..c0d57bd 100644
      })
  }
  
-@@ -347,6 +358,7 @@ async fn process_request(
+@@ -353,6 +364,7 @@ async fn process_request(
      pkce: &PkceCodes,
      actual_port: u16,
      state: &str,
@@ -2305,68 +3200,52 @@ index d9dcb32..c0d57bd 100644
  ) -> HandledRequest {
      let parsed_url = match url::Url::parse(&format!("http://localhost{url_raw}")) {
          Ok(u) => u,
-@@ -442,7 +454,7 @@ async fn process_request(
+@@ -448,7 +460,14 @@ async fn process_request(
                          obtain_api_key(&client, &opts.issuer, &opts.client_id, &tokens.id_token)
                              .await
                              .ok();
--                    if let Err(err) = persist_tokens_async(
+-                    if let Err(err) = persist_tokens_async(opts, api_key.clone(), &tokens).await {
 +                    if let Err(err) = persist_tokens_async_guarded(
-                         &opts.codex_home,
-                         api_key.clone(),
-                         tokens.id_token.clone(),
-@@ -450,6 +462,7 @@ async fn process_request(
-                         tokens.refresh_token.clone(),
-                         opts.cli_auth_credentials_store_mode,
-                         opts.auth_keyring_backend_kind,
++                        opts,
++                        api_key.clone(),
++                        &tokens,
 +                        persistence_guard,
-                     )
-                     .await
-                     {
-@@ -836,6 +849,30 @@ pub(crate) async fn persist_tokens_async(
-     refresh_token: String,
-     auth_credentials_store_mode: AuthCredentialsStoreMode,
-     keyring_backend_kind: AuthKeyringBackendKind,
++                    )
++                    .await
++                    {
+                         eprintln!("Persist error: {err}");
+                         return login_error_response(
+                             "Sign-in completed but credentials could not be saved locally.",
+@@ -836,6 +855,15 @@ pub(crate) async fn persist_tokens_async(
+     opts: &ServerOptions,
+     api_key: Option<String>,
+     exchanged: &ExchangedTokens,
 +) -> io::Result<()> {
-+    persist_tokens_async_guarded(
-+        codex_home,
-+        api_key,
-+        id_token,
-+        access_token,
-+        refresh_token,
-+        auth_credentials_store_mode,
-+        keyring_backend_kind,
-+        None,
-+    )
-+    .await
++    persist_tokens_async_guarded(opts, api_key, exchanged, None).await
 +}
 +
-+#[allow(clippy::too_many_arguments)] // Keep the upstream persistence arguments plus the optional guard.
-+pub(crate) async fn persist_tokens_async_guarded(
-+    codex_home: &Path,
++async fn persist_tokens_async_guarded(
++    opts: &ServerOptions,
 +    api_key: Option<String>,
-+    id_token: String,
-+    access_token: String,
-+    refresh_token: String,
-+    auth_credentials_store_mode: AuthCredentialsStoreMode,
-+    keyring_backend_kind: AuthKeyringBackendKind,
++    exchanged: &ExchangedTokens,
 +    persistence_guard: Option<Arc<LoginPersistenceGuard>>,
  ) -> io::Result<()> {
      // Reuse existing synchronous logic but run it off the async runtime.
-     let codex_home = codex_home.to_path_buf();
-@@ -862,11 +899,12 @@ pub(crate) async fn persist_tokens_async(
-             bedrock_api_key: None,
-             bedrock_access_keys: None,
-         };
--        save_auth(
-+        save_auth_guarded(
-             &codex_home,
-             &auth,
-             auth_credentials_store_mode,
-             keyring_backend_kind,
-+            persistence_guard.as_deref(),
-         )
-     })
-     .await
+     let codex_home = opts.codex_home.clone();
+@@ -882,11 +910,12 @@ pub(crate) async fn persist_tokens_async(
+             if let Some(login) = workspace_login {
+                 return login.save(auth);
+             }
+-            save_auth(
++            save_auth_guarded(
+                 &codex_home,
+                 &auth,
+                 auth_credentials_store_mode,
+                 keyring_backend_kind,
++                persistence_guard.as_deref(),
+             )
+         })
+     });
 diff --git a/codex-rs/selara-writing/Cargo.toml b/codex-rs/selara-writing/Cargo.toml
 new file mode 100644
 index 0000000..2e7e80d
@@ -2402,10 +3281,10 @@ index 0000000..2e7e80d
 +uuid = { workspace = true, features = ["v4"] }
 diff --git a/codex-rs/selara-writing/src/main.rs b/codex-rs/selara-writing/src/main.rs
 new file mode 100644
-index 0000000..edc5334
+index 0000000..5dae70a
 --- /dev/null
 +++ b/codex-rs/selara-writing/src/main.rs
-@@ -0,0 +1,639 @@
+@@ -0,0 +1,646 @@
 +//! Deliberately separate from the Codex agent session. Only pinned upstream auth,
 +//! managed auth policy, model discovery, and Responses SSE transport are used.
 +//! No thread store, instruction discovery, tool registry, hooks, plugins, skills,
@@ -2421,7 +3300,7 @@ index 0000000..edc5334
 +    CodexAuth,
 +};
 +use codex_protocol::config_types::ForcedLoginMethod;
-+use codex_protocol::openai_models::ModelInfo;
++use codex_protocol::openai_models::{InputModality, ModelInfo, ModelVisibility};
 +use futures::StreamExt;
 +use http::{HeaderMap, HeaderValue};
 +use serde::Deserialize;
@@ -2556,6 +3435,10 @@ index 0000000..edc5334
 +        let settings: AuthSettings = stack.effective_config().try_into()?;
 +        let requirements = stack.requirements();
 +        ensure!(
++            stack.requirements_toml().config_server.is_none(),
++            "managed config servers are incompatible with Selara's fixed transport"
++        );
++        ensure!(
 +            requirements.network.is_none(),
 +            "managed network constraints require a transport policy unsupported by Selara writing mode"
 +        );
@@ -2648,7 +3531,7 @@ index 0000000..edc5334
 +        if self.endpoint != CODEX_BASE {
 +            return Ok((config, manager));
 +        }
-+        let cloud = codex_cloud_config::cloud_config_bundle_loader(
++        let cloud = codex_cloud_config::chatgpt_config_bundle_loader(
 +            manager,
 +            CHATGPT_BASE.into(),
 +            self.home.clone(),
@@ -2679,8 +3562,9 @@ index 0000000..edc5334
 +
 +struct RequestAuth(HeaderMap);
 +impl AuthProvider for RequestAuth {
-+    fn add_auth_headers(&self, headers: &mut HeaderMap) {
++    fn add_auth_headers(&self, headers: &mut HeaderMap) -> Result<(), codex_api::AuthError> {
 +        headers.extend(self.0.clone());
++        Ok(())
 +    }
 +}
 +
@@ -2738,12 +3622,7 @@ index 0000000..edc5334
 +    let (mut list, _) = ModelsClient::new(transport, provider, auth)
 +        .list_models(url, HeaderMap::new(), None)
 +        .await?;
-+    list.retain(|m| {
-+        serde_json::to_value(&m.input_modalities)
-+            .ok()
-+            .and_then(|v| v.as_array().map(|a| a.iter().any(|v| v == "text")))
-+            .unwrap_or(false)
-+    });
++    list.retain(|m| m.input_modalities.contains(&InputModality::Text));
 +    list.sort_by_key(|m| m.priority);
 +    Ok(list)
 +}
@@ -2886,7 +3765,7 @@ index 0000000..edc5334
 +                    fields(&p,&["cursor","limit","includeHidden"])?;
 +                    ensure!(p.get("cursor").is_none_or(Value::is_null),"unsupported model cursor");
 +                    catalog=models(&settings).await?;
-+                    let data:Vec<_>=catalog.iter().map(|m|json!({"id":m.slug,"model":m.slug,"displayName":m.display_name,"description":m.description,"hidden":serde_json::to_value(m.visibility).ok()!=Some(json!("list")),"isDefault":catalog.first().is_some_and(|x|x.slug==m.slug),"inputModalities":["text"],"supportedReasoningEfforts":m.supported_reasoning_levels,"defaultReasoningEffort":m.default_reasoning_level})).collect();
++                    let data:Vec<_>=catalog.iter().map(|m|json!({"id":m.slug,"model":m.slug,"displayName":m.display_name,"description":m.description,"hidden":m.visibility != ModelVisibility::List,"isDefault":catalog.first().is_some_and(|x|x.slug==m.slug),"inputModalities":["text"],"supportedReasoningEfforts":m.supported_reasoning_levels,"defaultReasoningEffort":m.default_reasoning_level})).collect();
 +                    Ok(json!({"data":data,"nextCursor":null}))
 +                },
 +                "thread/start" => {
@@ -3022,9 +3901,16 @@ index 0000000..edc5334
 +                    _ => bail!("tool or non-text output is unavailable in writing mode"),
 +                }
 +            }
-+            ResponseEvent::Completed { token_usage, end_turn, .. } => {
++            ResponseEvent::Completed {
++                token_usage,
++                end_turn,
++                ..
++            } => {
 +                // Upstream also emits Completed for interrupted incomplete responses.
-+                ensure!(end_turn != Some(false), "response was interrupted before successful completion");
++                ensure!(
++                    end_turn != Some(false),
++                    "response was interrupted before successful completion"
++                );
 +                completed = true;
 +                usage=token_usage.map(|u|json!({"inputTokens":u.input_tokens,"cachedInputTokens":u.cached_input_tokens,"outputTokens":u.output_tokens,"reasoningOutputTokens":u.reasoning_output_tokens,"totalTokens":u.total_tokens}));
 +                break;

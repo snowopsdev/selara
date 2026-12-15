@@ -6,9 +6,10 @@ upstream commit, archive SHA-256, ordered patch-set SHA-256, Rust toolchain, and
 macOS ARM64 target. The patch adds a small `selara-writing` binary crate and
 maintains authentication fixes; it preserves the upstream package version. The
 release archive's workspace lockfile still contains 0.0.0 entries, so the patch
-also normalizes those local workspace versions to the pinned version without
-updating third-party dependencies.
-
+also normalizes those local workspace versions to the pinned version. The patch
+omits the unused code-mode host, code-mode runtime, and V8 proof of concept so
+Cargo can build the writing runtime without fetching Chromium submodules. Two
+small compatibility edits keep the runtime and login tests on Selara's Rust 1.95.
 
 Build with Python 3.12+ and the pinned Rust toolchain:
 
@@ -52,8 +53,8 @@ The upstream config loader is used only to resolve the credential-store choice,
 keyring backend, forced login/workspace settings, managed authentication policy,
 residency, and system-proxy preference. Project config and execution rules are
 skipped. User execution settings are not interpreted by this runtime. Enterprise
-cloud requirements remain enabled. Managed custom ChatGPT endpoints and managed
-network constraints unsupported by the fixed transport fail closed.
+cloud requirements remain enabled. Managed config servers, custom ChatGPT
+endpoints, and network constraints unsupported by the fixed transport fail closed.
 
 ## Authentication coordination
 
@@ -106,9 +107,27 @@ contact a model service.
 ## Updating Codex
 
 ChatGPT only lists models whose `minimal_client_version` is at or below the
-runtime's version, so a stale pin hides newer subscription models. The weekly
-`Codex runtime freshness` workflow opens an issue when a newer stable release
-exists.
+runtime's version, so a stale pin hides newer subscription models. The daily
+`Provider model freshness` workflow tracks newer stable releases in one issue.
+When the source patches apply cleanly, it regenerates the lockfile patch from
+the new tag and runs the production, transport, discovery, and authentication
+checks on Apple Silicon. A separate job opens a PR with only the verified pin,
+patch, and NOTICE. Review the PR before merging. Source conflicts and failed
+tests leave the issue open for manual follow-up. The workflow uses the same
+optional `RELEASE_PLEASE_TOKEN` as release-please. The fallback GitHub token
+requires permission to create PRs and may not trigger normal PR workflows.
+
+Run `python3 scripts/codex-runtime/bump.py gate` to check the release guard.
+The workflow checks both the current branch and the exact merge commit of
+every pending release PR. A later update to `main` cannot authorize an older
+release commit. An outdated pin blocks tagging. To approve an exception,
+a maintainer can set the repository variable `SELARA_CODEX_RELEASE_OVERRIDE`
+to the exact `current->latest` pair reported by the check, for example
+`0.160.1->0.177.4`, then rerun the failed workflow. Remove the variable after
+release. Changing either version invalidates the exception. Recovery of an
+existing release tag remains available.
+
+For a manual update, run the following commands from the repository root.
 
 ```sh
 python3 scripts/codex-runtime/bump.py check            # compare with upstream, dry-run the patches
@@ -118,7 +137,8 @@ python3 scripts/codex-runtime/bump.py finish X.Y.Z     # regenerate the patch, r
 scripts/codex-runtime/build.sh
 ```
 
-`finish` squashes the maintained changes into one patch, drops patches that
-upstream already contains, lets Cargo refresh only workspace entries in
-`Cargo.lock`, and refuses if any upstream third-party pin changed. Then run
-every suite under "Verification".
+`finish` squashes the maintained changes into one patch and drops patches that
+upstream already contains. It checks the upstream lockfile before accepting
+Cargo's changes. Only dependencies used exclusively by the three omitted V8
+members can be removed. All retained third-party pins must match upstream.
+Then run every suite under "Verification".

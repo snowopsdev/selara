@@ -90,8 +90,8 @@ commands.allow = ["list_chatgpt_models_cmd"]
 
 [[permission]]
 identifier = "allow-list-provider-models"
-description = "List models from the configured BYOK provider"
-commands.allow = ["list_provider_models_cmd"]
+description = "Discover provider models and identify the matching offline catalog"
+commands.allow = ["list_provider_models_cmd", "model_catalog_scope"]
 
 [[permission]]
 identifier = "allow-serve-status"
@@ -145,7 +145,7 @@ commands.allow = ["bundled_codex_version"]
 
 [[permission]]
 identifier = "allow-cli-provider-status"
-description = "Inspect an external provider executable with its version flag"
+description = "Inspect the installed CLI version and check for available updates"
 commands.allow = ["cli_provider_status"]
 
 [[permission]]

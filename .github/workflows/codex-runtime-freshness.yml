@@ -1,9 +1,8 @@
-name: Codex runtime freshness
+name: Provider model freshness
 
 on:
   schedule:
-    # Weekly, Monday 07:00 UTC, an hour after the cargo audit run.
-    - cron: "0 7 * * 1"
+    - cron: "0 7 * * *"
   workflow_dispatch:
 
 permissions:
@@ -14,13 +13,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  public-catalogs:
+    name: Check public CLI releases and OpenRouter models
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: Swatinem/rust-cache@v2
+      - name: Detect changes to public discovery responses without accounts
+        run: cargo test -p selara-core --locked -- --ignored public_cli_release_feeds openrouter_lists_models
+
   check:
     name: compare with latest Codex release
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      update: ${{ steps.candidate.outputs.update }}
+      status: ${{ steps.candidate.outputs.status }}
     permissions:
       contents: read
       issues: write
+      pull-requests: read
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -62,3 +78,97 @@ jobs:
           elif [ -n "$number" ]; then
             gh issue close "$number" --comment "The bundled Codex runtime now matches the latest stable release."
           fi
+
+      - name: Select a clean update without an existing PR
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status="$RUNNER_TEMP/status.json"
+          if jq -e '.behind and .automatic' "$status" >/dev/null; then
+            version=$(jq -r '.latest' "$status")
+            existing=$(gh pr list --head "automation/codex-$version" --state open --json number --jq 'length')
+            if [ "$existing" = 0 ]; then
+              echo "update=$version" >> "$GITHUB_OUTPUT"
+              echo "status=$(jq -c . "$status")" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+  verify:
+    name: Rebase and verify the writing runtime
+    needs: check
+    if: needs.check.outputs.update != ''
+    runs-on: macos-latest
+    timeout-minutes: 90
+    # Upstream Cargo build scripts run here without any write credentials.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - name: Apply source changes and regenerate the lockfile patch
+        env:
+          STATUS: ${{ needs.check.outputs.status }}
+        run: |
+          printf '%s' "$STATUS" > "$RUNNER_TEMP/status.json"
+          python3 scripts/codex-runtime/bump.py auto "$RUNNER_TEMP/status.json"
+      - name: Test production, discovery, writing and shared authentication
+        run: |
+          python3 scripts/codex-runtime/test-build.py -v
+          python3 scripts/codex-runtime/test-bump.py -v
+          scripts/codex-runtime/build.sh
+          cargo test -p selara-core native_runtime_handshake -- --ignored
+          scripts/codex-runtime/test-contract.sh
+          scripts/codex-runtime/test-runtime.sh
+          scripts/codex-runtime/test-auth-lock.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verified-codex-pin
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            vendor/codex-runtime/runtime.toml
+            vendor/codex-runtime/NOTICE
+            vendor/codex-runtime/patches/0001-selara-writing-runtime.patch
+
+  propose:
+    name: Open the tested runtime update for review
+    needs: [check, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: verified-codex-pin
+          path: ${{ runner.temp }}/pin
+      - name: Commit only the verified runtime files and request review
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          VERSION: ${{ needs.check.outputs.update }}
+          STATUS: ${{ needs.check.outputs.status }}
+        run: |
+          printf '%s' "$STATUS" > "$RUNNER_TEMP/status.json"
+          python3 scripts/codex-runtime/bump.py pr-body "$RUNNER_TEMP/status.json" > "$RUNNER_TEMP/body.md"
+          branch="automation/codex-$VERSION"
+          title="fix(runtime): Update bundled Codex to $VERSION"
+          git switch -c "$branch"
+          for file in runtime.toml NOTICE patches/0001-selara-writing-runtime.patch; do
+            install -m 644 "$RUNNER_TEMP/pin/$file" "vendor/codex-runtime/$file"
+            git add "vendor/codex-runtime/$file"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$title" -m "Co-Authored-By: Codex <noreply@openai.com>"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"

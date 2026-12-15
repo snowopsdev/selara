@@ -35,7 +35,7 @@ Inspired by [theJayTea/WritingTools](https://github.com/theJayTea/WritingTools).
 - **Native undo and cancel.** Pressing Escape while a command is running discards its result instead of replacing anything. After a replacement, use the target app's native ⌘Z to restore the original text.
 - **History and recovery.** The last 50 completed rewrites are kept locally with their original text, command, app, and replacement outcome, shown as inline word diffs grouped by day. If Selara cannot apply or verify an edit, the result stays in History with copy controls and a badge that says what happened, without opening a result popup or retrying an uncertain paste.
 - **Provider connections.** A dedicated Providers screen groups ChatGPT (Codex), installed CLIs (Claude Code, Cursor, OpenCode), and API connections (OpenAI-compatible, Anthropic, OpenRouter). It shows CLI versions, the connection your commands use, and each connection's last request, median response time, and 30-day activity.
-- **API model discovery.** Load the model list straight from the provider. A bad key or URL shows up right there, so it doubles as a connection test.
+- **Model discovery.** Providers refreshes model choices when you open a connection. The last successful list stays available during outages. You control when to change the selected model.
 - **ChatGPT via Codex (experimental).** Reuse your existing ChatGPT login through a bundled native writing runtime. Credentials stay in Codex’s file or Keychain store; no separate Codex installation or Node is required.
 - **Size limits.** A replacement caution, a soft warning, and a hard maximum, set on one ruler with page equivalents, so a stray select-all never sends 100k characters to a metered API. They apply to menu, custom-instruction, and shortcut runs alike.
 - **Secret guard.** If the selection looks like it holds an API key, a private key block, a JWT, or a card number, Selara asks before sending it to a hosted provider; local servers are exempt.
@@ -177,7 +177,7 @@ If an update fails, use **Retry** to check again or download the DMG from the Gi
 
 ### Providers
 
-<img alt="Providers grouped into Accounts, Installed CLIs, and API keys, with OpenAI-compatible marked In use and its last request, median time sparkline, and 30-day totals above its settings" src="docs/screenshots/readme/settings-providers.png" width="820">
+<img alt="Providers grouped into Accounts, Installed CLIs, and API keys, with OpenAI-compatible marked In use and its last request, median time sparkline, and 30-day totals above the model list and last refresh time" src="docs/screenshots/readme/settings-providers.png" width="820">
 
 Connections are grouped into **Accounts** (ChatGPT through Codex), **Installed CLIs** (Claude Code, Cursor, OpenCode), and **API keys** (OpenAI-compatible, Anthropic, OpenRouter). Each row has one status line, and only the connection your commands actually use carries an **In use** pill.
 
@@ -185,15 +185,23 @@ Choose a connection to see its activity and settings. The top strip shows the la
 
 Each connection has an **enable/disable switch** in its detail pane that saves immediately and retains its settings. Disabling the active connection stops new writing requests after config reload; it does not cancel a request already running or select a fallback. Enabling a different connection does not make it active until you choose **Use for Commands**. Selara keeps one saved configuration per provider and authentication mode; multiple named instances of the same connection are not supported yet.
 
-**Codex** uses the bundled native writing runtime with your ChatGPT account (experimental). Sign in through the browser and refresh the model list to choose a model available to your account. The account address is masked by default. No separate Codex installation or Node runtime is needed. **Advanced** holds the optional shared Codex home path.
+Open an enabled connection to refresh its models, or choose **Refresh models** to retry. A timestamp shows when the list last loaded. A failed refresh leaves your selection intact and labels any cached results. Automatic refresh skips unsaved credentials, endpoints and executable paths. You can still test an edited connection manually.
 
-**Claude Code, Cursor, and OpenCode** use the account signed in through their installed CLI. Leave **CLI executable** blank for discovery, or enter a command name or absolute path. **Check CLI** verifies installation and reports the version; authentication and model access are checked when a writing command runs. Leave the model blank for the CLI default; OpenCode overrides use `provider/model` IDs.
+**Codex** uses the bundled native writing runtime with your ChatGPT account (experimental). Sign in through the browser to see the models that Codex reports for your account. If a selected model disappears from the list, Selara keeps it until you choose a replacement. The account must still have access when you run a command. The account address is masked by default. No separate Codex installation or Node runtime is needed. Set an optional shared Codex home under **Advanced**. On first setup, **Save Codex Home** lets you load that account’s models before switching your writing commands to ChatGPT.
+
+**Claude Code, Cursor, and OpenCode** use the account signed in through their installed CLI. Leave **CLI executable** blank for discovery, or enter a command name or absolute path. **Check CLI** verifies installation and reports the version. Authentication and model access are checked when a writing command runs. Leave the model blank for the CLI default, or enter a model ID.
+
+Cursor and OpenCode list choices through their installed CLIs. OpenCode uses `provider/model` IDs and refreshes its models.dev cache when the installed version supports it. Claude Code offers [model aliases](https://code.claude.com/docs/en/model-config) as suggestions. Your CLI and plan determine which aliases and full IDs work.
+
+Selara checks for CLI updates when you open or refresh an installed CLI connection. It reads public version information from npm for Claude Code and OpenCode and from Cursor's published download URL for Cursor. These checks send no account details, keys, installed versions or writing text. Install updates through your usual CLI installer, then refresh models.
 
 Automatic discovery looks for `claude`, `cursor-agent`, and `opencode`. If your Cursor installation uses a different executable name, select that executable explicitly.
 
 Cursor uses read-only ask mode with writing tools denied, but its configured local and team hooks still apply and may process the submitted text. OpenCode uses its authentication adapters without external plugins, skills, or custom endpoint configuration.
 
-**OpenAI-compatible, Anthropic, and OpenRouter** use API keys. Type a model ID or press **Load models** to fetch the provider's list. For OpenAI-compatible connections, a **Preset** fills the base URL and key hint for OpenAI, Ollama, LM Studio, vLLM, Groq, Mistral, Gemini, Together, or DeepSeek; choose **Custom endpoint** for anything else. Model loading reports a connection error if the key or URL is wrong.
+**OpenAI-compatible, Anthropic, and OpenRouter** use API keys. Type a model ID or press **Refresh models** to fetch the provider's list. For OpenAI-compatible connections, a **Preset** fills the base URL and key hint for OpenAI, Ollama, LM Studio, vLLM, Groq, Mistral, Gemini, Together, or DeepSeek; choose **Custom endpoint** for anything else. Model loading reports a connection error if the key or URL is wrong.
+
+Settings caches the last successful model IDs and timestamp locally for each connection, with a fingerprint of the connection details. The cache excludes API keys, account addresses and prompts. For external CLIs, Selara can identify the executable but cannot detect a sign-in change while offline. Refresh models after switching CLI accounts.
 
 ### Commands
 

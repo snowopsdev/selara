@@ -16,6 +16,7 @@ import threading
 import time
 import unittest
 import tomllib
+from urllib.parse import parse_qs, urlsplit
 
 VERSION = tomllib.loads((Path(__file__).resolve().parents[2] / 'vendor/codex-runtime/runtime.toml').read_text())['source_version']
 
@@ -47,14 +48,16 @@ class Server(http.server.ThreadingHTTPServer):
     def __init__(self):
         super().__init__(('127.0.0.1', 0), Handler)
         self.requests = queue.Queue()
+        self.models = [MODEL]
         self.mode = 'success'
         self.started = threading.Event()
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *_): pass
     def do_GET(self):
-        assert self.path.startswith(f'/models?client_version={VERSION}'), self.path
-        body = json.dumps({'models': [MODEL]}).encode()
+        url = urlsplit(self.path)
+        assert url.path == '/models' and parse_qs(url.query).get('client_version') == [VERSION], self.path
+        body = json.dumps({'models': self.server.models}).encode()
         self.send_response(200); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
     def do_POST(self):
         assert self.path == '/responses', self.path
@@ -156,8 +159,8 @@ web_search_request = true
         self.client.close(); self.server.shutdown(); self.server.server_close()
         self.assertFalse(self.marker.exists(), 'fixture command executed')
         self.tmp.cleanup()
-    def start(self):
-        thread=self.client.ok('thread/start', {'ephemeral':True,'model':'fixture-writing','baseInstructions':'Only the explicit writing instruction.'})['thread']['id']
+    def start(self, model='fixture-writing'):
+        thread=self.client.ok('thread/start', {'ephemeral':True,'model':model,'baseInstructions':'Only the explicit writing instruction.'})['thread']['id']
         turn=self.client.ok('turn/start', {'threadId':thread,'input':[{'type':'text','text':'Polish only this sentence.'}]})['turn']['id']
         return thread,turn
     def finish(self, thread, turn):
@@ -167,6 +170,25 @@ web_search_request = true
             if e.get('method')=='turn/completed':
                 self.assertEqual(e['params']['threadId'],thread); self.assertEqual(e['params']['turn']['id'],turn)
                 return events
+
+    def test_refresh_includes_new_multimodal_writing_models(self):
+        def visible_models():
+            data = self.client.ok('model/list', {'cursor': None})['data']
+            return [model['id'] for model in data if not model['hidden']]
+
+        self.assertEqual(visible_models(), ['fixture-writing'])
+        self.server.models = [
+            MODEL,
+            dict(MODEL, slug='new-model', priority=0, input_modalities=['text', 'image', 'audio']),
+            dict(MODEL, slug='hidden-model', visibility='hide'),
+            dict(MODEL, slug='image-only', input_modalities=['image']),
+        ]
+        self.assertEqual(visible_models(), ['new-model', 'fixture-writing'])
+        events = self.finish(*self.start('new-model'))
+        self.assertEqual(events[-1]['params']['turn']['status'], 'completed', events)
+        request, _ = self.server.requests.get(timeout=2)
+        self.assertEqual(request['model'], 'new-model')
+
     def test_only_explicit_text_enters_upstream_request(self):
         account=self.client.ok('account/read', {})['account']; self.assertEqual(account['type'],'chatgpt')
         models=self.client.ok('model/list', {})['data']; self.assertEqual([m['id'] for m in models],['fixture-writing'])

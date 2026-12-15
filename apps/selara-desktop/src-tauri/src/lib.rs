@@ -9,7 +9,7 @@ use selara_core::codex_cli::{self, CodexLoginStatus};
 use selara_core::commands::{
     merge_commands, parse_command_pack, render_command_pack, MergeMode, MergeReport,
 };
-use selara_core::config::{serve_pidfile, ApiKeySource, AppConfig};
+use selara_core::config::{serve_pidfile, ApiKeySource, AppConfig, ProviderAuth};
 use selara_core::history::{self, HistoryEntry};
 use selara_core::providers::{list_provider_models, ProviderKind};
 use selara_core::secrets;
@@ -131,13 +131,20 @@ fn clear_api_key(kind: ProviderKind) -> Result<ApiKeySource, String> {
 async fn cli_provider_status(
     kind: ProviderKind,
     binary: Option<std::path::PathBuf>,
+    check_updates: Option<bool>,
 ) -> Result<selara_core::cli_provider::CliStatus, String> {
     if !kind.is_cli() {
         return Err("This connection does not use an external CLI.".into());
     }
-    selara_core::cli_provider::inspect(kind, binary)
+    let mut status = selara_core::cli_provider::inspect(kind, binary)
         .await
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+    if let (Some(true), Some(version)) = (check_updates, &status.version) {
+        if let Some(latest) = selara_core::cli_provider::available_update(kind, version).await {
+            status.message = format!("Update available ({latest}). Update your CLI to see newly supported models, then refresh.");
+        }
+    }
+    Ok(status)
 }
 
 /// Save every command as a TOML pack via a save dialog. Returns the path, or
@@ -370,23 +377,79 @@ async fn list_chatgpt_models_cmd() -> Result<Vec<String>, String> {
     app_server::models().await.map_err(|e| e.to_string())
 }
 
-/// List models for a BYOK provider. Falls back to the env API key when the
-/// Settings form has no key typed in yet.
+/// A saved key belongs to its saved endpoint. In particular, opening a
+/// different provider must never forward the active provider's environment key.
+fn catalog_key(cfg: &AppConfig, kind: ProviderKind, base_url: &str) -> Option<String> {
+    let matches = |p: &selara_core::config::ProviderConfig| {
+        p.kind == kind
+            && p.auth == ProviderAuth::ApiKey
+            && kind.resolve_base_url(&p.base_url) == kind.resolve_base_url(base_url)
+    };
+    if cfg.provider.kind == kind && cfg.provider.auth == ProviderAuth::ApiKey {
+        return matches(&cfg.provider)
+            .then(|| cfg.resolve_api_key().ok())
+            .flatten();
+    }
+    let saved = cfg.provider_connections.values().find(|p| matches(p))?;
+    secrets::keychain_get(kind)
+        .ok()
+        .flatten()
+        .or_else(|| saved.api_key.clone())
+}
+
+/// Scope offline results to the effective credential without giving the
+/// webview access to environment or Keychain values. CLI accounts are managed
+/// externally, so their best available identity is the selected executable.
+#[tauri::command]
+async fn model_catalog_scope(
+    kind: ProviderKind,
+    auth: ProviderAuth,
+    base_url: String,
+    identity: Vec<String>,
+) -> Result<String, String> {
+    let key = if !kind.is_cli() && auth == ProviderAuth::ApiKey {
+        catalog_key(&get_config()?, kind, &base_url)
+    } else {
+        None
+    };
+    Ok(catalog_digest(
+        kind,
+        auth,
+        &base_url,
+        &identity,
+        key.as_deref(),
+    ))
+}
+
+fn catalog_digest(
+    kind: ProviderKind,
+    auth: ProviderAuth,
+    base: &str,
+    identity: &[String],
+    key: Option<&str>,
+) -> String {
+    use sha2::{Digest, Sha256};
+    let scope = serde_json::to_vec(&(kind, auth, kind.resolve_base_url(base), identity, key))
+        .expect("catalog identity is serializable");
+    format!("{:x}", Sha256::digest(scope))
+}
+
 #[tauri::command]
 async fn list_provider_models_cmd(
     kind: ProviderKind,
     base_url: String,
     api_key: Option<String>,
+    binary: Option<std::path::PathBuf>,
 ) -> Result<Vec<String>, String> {
+    if kind.is_cli() {
+        return selara_core::cli_provider::list_models(kind, binary.as_deref())
+            .await
+            .map_err(|e| e.to_string());
+    }
+    let cfg = get_config()?;
     let key = api_key
         .filter(|k| !k.trim().is_empty())
-        .or_else(|| {
-            ["SELARA_API_KEY", "WRITING_TOOLS_API_KEY"]
-                .iter()
-                .find_map(|var| std::env::var(var).ok())
-                .filter(|k| !k.trim().is_empty())
-        })
-        .or_else(|| secrets::keychain_get(kind).ok().flatten())
+        .or_else(|| catalog_key(&cfg, kind, &base_url))
         .unwrap_or_default();
     list_provider_models(kind, &base_url, key.trim())
         .await
@@ -1876,6 +1939,7 @@ pub fn run() {
             chatgpt_logout,
             list_chatgpt_models_cmd,
             list_provider_models_cmd,
+            model_catalog_scope,
             serve_status,
             usage_summary,
             clear_usage,
@@ -2178,6 +2242,25 @@ mod tests {
         configured_menu_accelerator, is_transport_error, menu_command_id, updater_configured,
         UPDATER_PUBKEY_PLACEHOLDER,
     };
+
+    #[test]
+    fn catalog_cache_separates_credentials_and_endpoints() {
+        use super::{catalog_digest, catalog_key, AppConfig, ProviderAuth, ProviderKind};
+        let kind = ProviderKind::OpenAiCompatible;
+        let digest = |url, key| catalog_digest(kind, ProviderAuth::ApiKey, url, &[], Some(key));
+        let original = digest("", "first-key");
+        assert!(!original.contains("first-key"));
+        assert_ne!(original, digest("", "second-key"));
+        assert_ne!(original, digest("https://another.example/v1", "first-key"));
+        assert_eq!(original, digest("https://api.openai.com/v1/", "first-key"));
+        let mut cfg = AppConfig::default();
+        cfg.provider.kind = kind;
+        cfg.provider.auth = ProviderAuth::ApiKey;
+        cfg.provider.base_url = "https://saved.example/v1".into();
+        cfg.provider.api_key = Some("saved-key".into());
+        assert!(catalog_key(&cfg, kind, "https://other.example/v1").is_none());
+        assert!(catalog_key(&cfg, ProviderKind::Anthropic, "").is_none());
+    }
 
     #[cfg(target_os = "macos")]
     #[test]

@@ -1888,6 +1888,7 @@ body.sheet-open .content { overflow: hidden; }
     });
     // Each page opens at its top, title included, like a Settings pane.
     if (changed && content) content.scrollTop = 0;
+    if (id === "models") scheduleModelRefresh();
   }
   showSection("status");
   $(".content").addEventListener("scroll", (ev) => {
@@ -3475,12 +3476,11 @@ body.sheet-open .content { overflow: hidden; }
   let chatgptLoginPending = false;
   let chatgptLogoutPending = false;
   let logoutConfirmPending = false;
-  let chatgptModels = null;
   let authStatusRequestId = 0;
   let loginRequestId = 0;
   let logoutRequestId = 0;
-  let chatgptModelsRequestId = 0;
-  let byokModelsRequestId = 0;
+  // The shared ChatGPT panel can be open alongside an API model list.
+  const modelRequests = { chatgpt: 0, api_key: 0 };
   let modelsViewGeneration = 0;
   let keySourceRequestId = 0;
   let providerSavePending = false;
@@ -3676,56 +3676,169 @@ body.sheet-open .content { overflow: hidden; }
     if (selected && !ids.includes(selected)) {
       options = "<option value=\"" + escapeAttr(selected) + "\" selected>" + escapeHtml(selected) + (savedLabel ? " (saved)" : "") + "</option>" + options;
     }
-    return options || "<option value=\"\">Use Refresh models to load choices</option>";
+    if (ids.length && !selected) options = '<option value="">Choose a model</option>' + options;
+    return options || '<option value="">Refresh models to load choices</option>';
   }
-  function currentModelValue() {
-    const auth = $("#provider-auth");
-    const mode = auth ? auth.value : (providerDraft && providerDraft.auth) || "api_key";
-    const field = mode === "chatgpt" ? $("#model-select") : $("#model");
-    if (field && field.value.trim()) return field.value.trim();
-    const draft = providerDraft || (config && config.provider) || {};
-    return String(mode === "chatgpt" ? (draft.chatgpt_model ?? draft.model ?? "") : (draft.byok_model ?? draft.model ?? "")).trim();
+  // Keep one successful catalog per connection. Persist only model IDs, time
+  // and an opaque scope. Draft endpoints and credentials never go to storage.
+  const catalogs = new Map();
+  function forgetCatalog(id) {
+    catalogs.delete(id);
+    try { localStorage.removeItem("selara.models." + id); } catch (_) {}
+  }
+  function validModelIds(ids) {
+    return Array.isArray(ids) && ids.length > 0 && ids.every(id => typeof id === "string" && id.trim() && !/[\x00-\x1f]/.test(id));
+  }
+  function cachedCatalog(id, scope) {
+    if (!scope) return null;
+    let entry = catalogs.get(id);
+    try { entry ||= JSON.parse(localStorage.getItem("selara.models." + id)); } catch (_) {}
+    return entry && entry.scope === scope && validModelIds(entry.ids) && Number.isFinite(entry.time) ? entry : null;
   }
 
-  async function loadChatgptModelsIntoSelect(preferred) {
-    const sel = $("#model-select");
-    const hint = $("#chatgpt-models-hint");
-    if (!sel || !isChatgptConnected(chatgptStatus)) return;
-    const requestId = ++chatgptModelsRequestId;
-    const viewGeneration = modelsViewGeneration;
-    const originalSelection = sel.value.trim() || String(preferred || "").trim();
-    const expectedHint = hint;
-    chatgptModelsLoading = { requestId, viewGeneration, element: sel };
-    sel.disabled = true;
-    if (hint) hint.textContent = "Contacting the shared Codex account…";
-    setStatus("Loading Codex models…");
+  function invalidateModelRequest(event) {
+    if (event?.target.id === "codex_home") {
+      modelRequests.chatgpt++;
+      chatgptModelsLoading = null;
+      const select = $("#model-select");
+      select.innerHTML = modelOptionMarkup([], select.value, true);
+      select.disabled = !isChatgptConnected(chatgptStatus) || $("#provider-auth").value !== "chatgpt";
+      $("#chatgpt-models-hint").textContent = "Save the Codex home change before refreshing models.";
+      return;
+    }
+    modelRequests.api_key++;
+    $("#load-models").disabled = !configIsReady();
+    $("#model-options").replaceChildren();
+    $("#byok-models-hint").textContent = "Refresh models or enter a model ID.";
+  }
+
+  async function refreshModelCatalog({ automatic = false, chat = false } = {}) {
+    const choice = chat ? PROVIDER_CHOICES.find(c => c.id === "codex") : selectedProviderChoice();
+    const { id, kind, auth } = choice;
+    const cli = isCliProvider(kind);
+    const saved = providerConfigForConnection(kind, auth);
+    const binary = $("#cli-binary").value.trim();
+    const baseUrl = $("#base_url").value.trim();
+    const apiKey = $("#api_key").value.trim();
+    const home = $("#codex_home").value.trim();
+    const savedHome = String(config.provider?.codex_home || "").trim();
+    const draft = chat ? home !== savedHome : cli ? binary !== (saved?.cli_binary || "")
+      : baseUrl !== (saved?.base_url ?? providerKindSeed(kind, auth).base_url) || apiKey !== (saved?.api_key || "");
+    if (automatic && (!configIsReady() || saved?.enabled === false)) return;
+    if (chat && !isChatgptConnected(chatgptStatus)) return;
+    if (chat && draft && configIsReady()) {
+      $("#chatgpt-models-hint").textContent = "Save the Codex home change before refreshing models.";
+      return;
+    }
+    // Do not contact an unconfigured paid endpoint. OpenRouter's public
+    // catalog and the installed CLIs work without a saved Selara connection.
+    if (automatic && (draft || (!saved && !chat && !cli && kind !== "open_router"))) return;
+    const requestId = ++modelRequests[auth];
+    const view = modelsViewGeneration;
+    const current = () => requestId === modelRequests[auth] && view === modelsViewGeneration;
+    const select = $("#model-select");
+    const hint = $(chat ? "#chatgpt-models-hint" : "#byok-models-hint");
+    const button = $(chat ? "#chatgpt-models" : "#load-models");
+    const aliases = kind === "claude_cli";
+    const instruction = aliases ? " Suggested aliases depend on your CLI and plan. Leave blank for the default or enter a model ID."
+      : cli ? " Leave blank for the CLI default or enter a model ID." : chat ? "" : " Choose a suggestion or enter a model ID.";
+    const describe = (entry, cached) => (cached ? "Cached · " : "") + entry.ids.length +
+      (aliases ? " aliases" : entry.ids.length === 1 ? " model" : " models") + " · Last refreshed " + new Date(entry.time).toLocaleString() + ".";
+    const populate = (ids) => {
+      if (chat) select.innerHTML = modelOptionMarkup(ids, select.value, true);
+      else $("#model-options").innerHTML = ids.map(m => '<option value="' + escapeAttr(m) + '"></option>').join("");
+    };
+    if (chat) {
+      chatgptModelsLoading = { viewGeneration: view, element: select };
+      select.disabled = true;
+    } else {
+      button.disabled = true;
+    }
+    let cached;
+    hint.textContent = "Refreshing models…";
     try {
-      const value = await invoke("list_chatgpt_models_cmd");
-      if (requestId !== chatgptModelsRequestId || viewGeneration !== modelsViewGeneration || $("#model-select") !== sel || !sel.isConnected) return;
-      const models = Array.isArray(value) ? value.map((m) => String(m)).filter(Boolean) : [];
-      chatgptModels = models;
-      const selected = sel.value.trim() || originalSelection;
-      sel.innerHTML = modelOptionMarkup(models, selected, !!selected);
-      if (selected) sel.value = selected;
-      if (expectedHint === $("#chatgpt-models-hint")) expectedHint.textContent = models.length ? models.length + " models from your ChatGPT / Codex account." : "No Codex models for this account.";
-      captureProviderDraft();
-      setStatus("Models loaded");
-      return true;
+      if (cli) refreshCliRuntime(kind, binary, true);
+      // Start the request immediately so repeated Refresh clicks preserve
+      // dispatch order even while the cache lookup is still pending.
+      const typedKey = draft && !cli && apiKey !== saved?.api_key ? apiKey : "";
+      const pending = (chat ? invoke("list_chatgpt_models_cmd")
+        : invoke("list_provider_models_cmd", { kind, binary: cli ? binary || null : null, baseUrl: cli ? "" : baseUrl, apiKey: typedKey || null }))
+        .then(value => ({ value }), error => ({ error: String(error) }));
+      if (chat && !automatic && !await confirmCatalogAccount(current)) return;
+      const identity = chat ? [home, chatgptStatus.email, chatgptStatus.plan || ""] : cli ? [binary] : [];
+      const scope = draft || (chat && !chatgptStatus.email) ? null
+        : await invoke("model_catalog_scope", { kind, auth, baseUrl: chat || cli ? "" : baseUrl, identity }).catch(() => null);
+      if (!current()) return;
+      cached = cachedCatalog(id, scope);
+      if (scope && !cached) populate([]);
+      if (cached) {
+        populate(cached.ids);
+        if (chat) select.disabled = false;
+        hint.textContent = describe(cached, true) + " Refreshing…";
+      }
+      const { value, error } = await pending;
+      if (!current()) return;
+      if (error) throw error;
+      if (!validModelIds(value)) throw new Error("The provider returned an empty or invalid model list.");
+      const entry = { scope, ids: [...new Set(value)], time: Date.now() };
+      populate(entry.ids);
+      if (scope) {
+        catalogs.set(id, entry);
+        try { localStorage.setItem("selara.models." + id, JSON.stringify(entry)); } catch (_) {}
+      }
+      const missing = chat && select.value && !entry.ids.includes(select.value);
+      hint.textContent = describe(entry, false) + (missing ? " Your selected model was kept but is no longer listed." : instruction);
+      if (!automatic) setStatus("Models refreshed");
+      return { ok: true, count: entry.ids.length };
     } catch (e) {
-      if (requestId !== chatgptModelsRequestId || viewGeneration !== modelsViewGeneration || $("#model-select") !== sel || !sel.isConnected) return;
-      // Keep the current option and selection so a transient account error
-      // cannot replace an unsaved model with a failure placeholder.
-      if (!sel.value.trim() && originalSelection) sel.innerHTML = modelOptionMarkup([], originalSelection, true);
-      if (expectedHint === $("#chatgpt-models-hint")) expectedHint.textContent = "Could not load models: " + String(e);
-      setStatus(String(e), "error");
+      if (!current()) return;
+      hint.textContent = (cached ? describe(cached, true) + " " : "") + "Could not load models. " + String(e) + instruction;
+      if (!automatic) setStatus(String(e), "error");
+      return { ok: false, error: String(e) };
     } finally {
-      if (requestId === chatgptModelsRequestId) {
-        chatgptModelsLoading = null;
-        if (viewGeneration === modelsViewGeneration && $("#model-select") === sel && sel.isConnected) {
-          sel.disabled = !configIsReady() || !isChatgptConnected(chatgptStatus) || $("#provider-auth").value !== "chatgpt";
-        }
+      if (current()) {
+        if (chat) {
+          chatgptModelsLoading = null;
+          select.disabled = !configIsReady() || !isChatgptConnected(chatgptStatus) || $("#provider-auth").value !== "chatgpt";
+        } else button.disabled = !configIsReady();
       }
     }
+  }
+
+  // Other Codex clients can switch the shared account while Settings is open.
+  // Re-render on a change so the previous account's choices disappear together.
+  async function confirmCatalogAccount(current) {
+    const statusId = authStatusRequestId;
+    let status;
+    try {
+      status = normalizeAuthStatus(await invoke("chatgpt_auth_status"));
+    } catch (error) {
+      if (current()) $("#chatgpt-models-hint").textContent = "Could not check the shared account. " + String(error);
+      return false;
+    }
+    if (!current() || statusId !== authStatusRequestId) return false;
+    if (["state", "email", "plan"].every(key => status[key] === chatgptStatus[key])) return true;
+    captureProviderDraft();
+    chatgptStatus = status;
+    renderModels();
+    return false;
+  }
+
+  function scheduleModelRefresh() {
+    const view = modelsViewGeneration;
+    const auth = $("#provider-auth").value;
+    const request = modelRequests[auth];
+    queueMicrotask(async () => {
+      const current = () => view === modelsViewGeneration && request === modelRequests[auth] && $("#section-models.active");
+      if (!current() || !configIsReady()) return;
+      const chat = auth === "chatgpt";
+      if (chat) {
+        if (chatgptLoginPending || chatgptLogoutPending || chatgptStatus.state === "checking") return;
+        if (providerConfigForConnection("open_ai_compatible", "chatgpt")?.enabled === false) return;
+        if (!await confirmCatalogAccount(current)) return;
+      }
+      refreshModelCatalog({ automatic: true, chat });
+    });
   }
 
   const cliRuntimes = new Map();
@@ -3751,17 +3864,17 @@ body.sheet-open .content { overflow: hidden; }
     $("#cli-runtime-status").textContent = runtime.pending ? "Checking the executable…" : (runtime.message || "Use automatic discovery, or enter an executable name or absolute path.");
     $("#cli-refresh").disabled = !configIsReady() || !!runtime.pending;
   }
-  async function refreshCliRuntime(kind, binary) {
+  async function refreshCliRuntime(kind, binary, checkUpdates = false) {
     if (!configIsReady() || !isCliProvider(kind)) return;
     const key = JSON.stringify([kind, binary]);
-    if ((cliRuntimes.get(key) || {}).pending) return;
-    cliRuntimes.set(key, { pending: true });
+    const previous = cliRuntimes.get(key);
+    if (previous?.pending && (!checkUpdates || previous.checkUpdates)) return previous.pending;
+    const pending = invoke("cli_provider_status", { kind, binary: binary || null, checkUpdates })
+      .catch(e => ({ installed: false, message: String(e) }));
+    cliRuntimes.set(key, { pending, checkUpdates });
     syncCliRuntimeUi();
-    try {
-      cliRuntimes.set(key, await invoke("cli_provider_status", { kind, binary: binary || null }));
-    } catch (e) {
-      cliRuntimes.set(key, { installed: false, message: String(e) });
-    }
+    const runtime = await pending;
+    if (cliRuntimes.get(key)?.pending === pending) cliRuntimes.set(key, runtime);
     syncCliRuntimeUi();
   }
 
@@ -3837,6 +3950,10 @@ body.sheet-open .content { overflow: hidden; }
       if (pill) pill.hidden = !providerInUse(choice);
     });
   }
+  function savingCodexHomeOnly() {
+    return $("#provider-auth").value === "chatgpt" && !$("#model-select").value.trim()
+      && $("#codex_home").value.trim() !== String(config.provider?.codex_home || "").trim();
+  }
   // The selected connection's switch, the list lines, and the Use control.
   function syncProviderEnabledUi() {
     const choice = selectedProviderChoice();
@@ -3859,15 +3976,20 @@ body.sheet-open .content { overflow: hidden; }
         const saved = config.provider || {};
         dirty = !providerDraftMatches(currentProviderDraft(), providerDraftWithDefaults(saved, saved.kind, saved.auth), false);
       }
+      const homeOnly = savingCodexHomeOnly();
       const clean = inUse && !dirty && !providerSavePending;
       save.classList.toggle("in-use", clean);
       save.classList.toggle("secondary", false);
-      save.textContent = providerSavePending ? "Saving…" : (!inUse ? "Use for Commands" : (dirty ? "Save Changes" : "In Use ✓"));
+      const label = providerSavePending ? "Saving…" : homeOnly ? "Save Codex Home" : (!inUse ? "Use for Commands" : (dirty ? "Save Changes" : "In Use ✓"));
+      // WebKit cancels a click if the blur handler replaces the button's text
+      // node between pointerdown and pointerup.
+      if (save.textContent !== label) save.textContent = label;
       save.title = clean ? "Your writing commands use this connection. Click to save it again." : "";
       const hint = $("#models-save-hint");
       if (hint) {
         const active = providerChoiceFor(config.provider || {});
-        hint.textContent = clean ? "Your writing commands use this connection."
+        hint.textContent = homeOnly ? "Save the path first, then choose a ChatGPT model."
+          : clean ? "Your writing commands use this connection."
           : (inUse ? "Save to apply your changes." : (providerIsActive(choice) ? "This connection is turned off. Use it to turn it back on." : "Commands use " + active.label + " now. This saves the connection and switches to it."));
       }
     }
@@ -3880,7 +4002,10 @@ body.sheet-open .content { overflow: hidden; }
     syncProviderEnabledUi();
     try {
       const saved = await saveSection("provider_enabled", { kind: choice.kind, auth: choice.auth, enabled });
-      if (saved) setStatus(choice.label + (enabled ? " enabled" : " disabled"));
+      if (saved) {
+        setStatus(choice.label + (enabled ? " enabled" : " disabled"));
+        if (enabled && selectedProviderChoice().id === choice.id) scheduleModelRefresh();
+      }
     } finally {
       providerTogglePending = false;
       syncProviderEnabledUi();
@@ -4037,10 +4162,7 @@ body.sheet-open .content { overflow: hidden; }
       "<dl class=\"status-meta\" id=\"chatgpt-status-details\"><dt>Shared account</dt><dd>" + escapeHtml(authStatusLabel(st)) + "</dd>" +
       (st.plan ? "<dt>Subscription</dt><dd>" + escapeHtml(st.plan) + "</dd>" : "") + "</dl>";
     const modelSelectDisabled = !configIsReady() || !(auth === "chatgpt" && connected) || chatgptLoginPending || chatgptLogoutPending;
-    const cachedModels = Array.isArray(chatgptModels) ? chatgptModels : [];
-    const accountModelOptions = cachedModels.length
-      ? modelOptionMarkup(cachedModels, chatModel, false)
-      : modelOptionMarkup([], chatModel, true);
+    const accountModelOptions = modelOptionMarkup([], chatModel, true);
     const loginAction = chatgptLoginPending
       ? "<button type=\"button\" class=\"btn secondary\" id=\"chatgpt-login-cancel\">Cancel sign-in</button>"
       : (connected
@@ -4052,13 +4174,13 @@ body.sheet-open .content { overflow: hidden; }
       "<p class=\"field-hint\" id=\"chatgpt-secondary-hint\">Optional for this connection. API keys and local providers work independently of this account.</p>" +
       "<details class=\"models-account-controls\" id=\"chatgpt-account-controls\"><summary>Manage shared account</summary>" +
       "<div class=\"auth-actions\">" + loginAction + "<button type=\"button\" class=\"btn secondary\" id=\"chatgpt-refresh\">Refresh status</button></div>" +
-      "<div class=\"form-row\"><label for=\"model-select\">ChatGPT model</label><div class=\"control-stack\" id=\"model-chatgpt-wrap\"><div class=\"control-inline\"><select id=\"model-select\"" + (modelSelectDisabled ? " disabled" : "") + ">" + accountModelOptions + "</select><button type=\"button\" class=\"btn secondary\" id=\"chatgpt-models\">Refresh models</button></div><p class=\"field-hint\" id=\"chatgpt-models-hint\" role=\"status\">" + (connected ? (cachedModels.length ? cachedModels.length + " models available. Choose one, then save changes." : "Refresh models to load choices, then save your selection.") : "Sign in with ChatGPT to choose a subscription model.") + "</p></div></div></details>";
+      "<div class=\"form-row\"><label for=\"model-select\">ChatGPT model</label><div class=\"control-stack\" id=\"model-chatgpt-wrap\"><div class=\"control-inline\"><select id=\"model-select\"" + (modelSelectDisabled ? " disabled" : "") + ">" + accountModelOptions + "</select><button type=\"button\" class=\"btn secondary\" id=\"chatgpt-models\">Refresh models</button></div><p class=\"field-hint\" id=\"chatgpt-models-hint\" role=\"status\">" + (connected ? "Refresh models to load choices, then save your selection." : "Sign in with ChatGPT to choose a subscription model.") + "</p></div></div></details>";
     const presetOptions = PROVIDERS.open_ai_compatible.presets.map((pr) => "<option value=\"" + escapeAttr(pr.id) + "\">" + escapeHtml(pr.label) + "</option>").join("");
     const byokInner =
       "<div class=\"form-row\" id=\"preset-field\"><label for=\"provider-preset\">Preset</label><div class=\"control-stack\"><select id=\"provider-preset\">" + presetOptions + "</select></div></div>" +
       "<div class=\"form-row\" id=\"base-url-field\"><label for=\"base_url\">Base URL</label><div class=\"control-stack\"><input id=\"base_url\" value=\"" + escapeAttr(p.base_url || "") + "\" autocomplete=\"off\" spellcheck=\"false\"/><p class=\"field-hint\" id=\"base-url-hint\"></p></div></div>" +
       "<div class=\"form-row top\" id=\"byok-key-wrap\"><label for=\"api_key\">API key</label><div class=\"control-stack\"><div class=\"key-stored\" id=\"key-stored\" hidden><span class=\"key-dots\">•••••• in Keychain</span><button type=\"button\" class=\"btn linkish\" id=\"api-key-replace\" style=\"color:var(--accent)\">Replace</button></div><input id=\"api_key\" type=\"password\" value=\"" + escapeAttr(p.api_key || "") + "\" placeholder=\"API key\" autocomplete=\"off\"/><label class=\"check-row\" for=\"store-keychain\"><input type=\"checkbox\" id=\"store-keychain\"" + (providerKeychainChoices[providerConnectionKey(p.kind, p.auth)] === false ? "" : " checked") + "/> Store in OS keychain</label><p class=\"field-hint\" id=\"key-source-hint\"></p></div></div>" +
-      "<div class=\"form-row\" id=\"model-byok-wrap\"><label for=\"model\">Model</label><div class=\"control-stack\"><div class=\"control-inline\"><input id=\"model\" list=\"model-options\" value=\"" + escapeAttr(byokModel) + "\" autocomplete=\"off\" spellcheck=\"false\"/><datalist id=\"model-options\"></datalist><button type=\"button\" class=\"btn secondary\" id=\"load-models\">Load models</button></div><p class=\"field-hint\" id=\"byok-models-hint\" role=\"status\">Load models to check this connection, or enter a model ID. Then save changes.</p></div></div>";
+      "<div class=\"form-row\" id=\"model-byok-wrap\"><label for=\"model\">Model</label><div class=\"control-stack\"><div class=\"control-inline\"><input id=\"model\" list=\"model-options\" value=\"" + escapeAttr(byokModel) + "\" autocomplete=\"off\" spellcheck=\"false\"/><datalist id=\"model-options\"></datalist><button type=\"button\" class=\"btn secondary\" id=\"load-models\">Refresh models</button></div><p class=\"field-hint\" id=\"byok-models-hint\" role=\"status\">Refresh models or enter a model ID.</p></div></div>";
     const cliInner = '<div class="panel models-fields" id="cli-fields" hidden><div class="form-row top"><label for="cli-binary">CLI executable</label><div class="control-stack"><div class="control-inline"><input id="cli-binary" value="' + escapeAttr(p.cli_binary || "") + '" autocomplete="off" spellcheck="false"' + editAttr + '/><button type="button" class="btn secondary" id="cli-refresh"' + editAttr + '>Check CLI</button></div><p class="field-hint" id="cli-runtime-status" role="status"></p></div></div><div class="form-row top"><span>Account</span><div class="control-stack"><p class="field-hint">Uses the account signed in through this CLI. To sign in, run in Terminal:</p><code id="cli-login-command"></code></div></div></div>';
     s.innerHTML =
       "<h1 data-tauri-drag-region>Providers</h1><p class=\"lead\">Choose the connection your writing commands use.</p>" + configGateMarkup("models-config-gate") +
@@ -4137,7 +4259,7 @@ body.sheet-open .content { overflow: hidden; }
       $("#api_key").focus();
     };
     // Test runs the existing reachability check for the selected connection:
-    // the CLI check, the ChatGPT account and model list, or Load models.
+    // the CLI check, the ChatGPT account and model list, or Refresh models.
     $("#provider-test").onclick = async () => {
       if (!ensureConfigReady()) return;
       const choice = selectedProviderChoice();
@@ -4151,7 +4273,7 @@ body.sheet-open .content { overflow: hidden; }
       try {
         if (isCliProvider(choice.kind)) {
           const binary = $("#cli-binary").value.trim();
-          await refreshCliRuntime(choice.kind, binary);
+          await refreshCliRuntime(choice.kind, binary, true);
           const rt = cliRuntimeFor(choice.kind, binary);
           report(!!rt.installed, rt.installed ? "✓ Found " + (rt.version ? "version " + rt.version : "the CLI") + ". Sign in through the CLI before writing." : (rt.message || "The CLI was not found."));
         } else if (choice.auth === "chatgpt") {
@@ -4159,8 +4281,8 @@ body.sheet-open .content { overflow: hidden; }
           const st = await refreshChatgptStatus();
           if (!isChatgptConnected(st)) { report(false, "Sign in with ChatGPT to use this connection."); renderModels(); return; }
           renderModels();
-          const ok = await loadChatgptModelsIntoSelect(currentModelValue());
-          report(!!ok, ok ? "✓ Signed in" + (st.plan ? " (" + st.plan + ")" : "") + " · " + (chatgptModels || []).length + " models available." : "Could not load models for this account.");
+          const result = await refreshModelCatalog({ chat: true });
+          if (result) report(result.ok, result.ok ? "✓ Signed in" + (st.plan ? " (" + st.plan + ")" : "") + " · " + result.count + " models available." : "Could not load models for this account.");
         } else {
           const result = await $("#load-models").onclick();
           if (result) report(result.ok, result.ok ? "✓ Reachable · " + result.count + (result.count === 1 ? " model" : " models") + " available." : "Could not reach " + choice.label + ": " + result.error);
@@ -4228,7 +4350,6 @@ body.sheet-open .content { overflow: hidden; }
       $("#cli-fields").hidden = !cli;
       $("#base-url-field").hidden = cli;
       $("#byok-key-wrap").hidden = cli;
-      $("#load-models").hidden = cli;
       $("#provider-advanced").hidden = cli;
       if (cli) {
         $("#cli-binary").placeholder = meta.binary + " (auto-detect)";
@@ -4238,7 +4359,10 @@ body.sheet-open .content { overflow: hidden; }
       }
       syncCliRuntimeUi();
     }
-    $("#cli-refresh").onclick = () => refreshCliRuntime($("#provider-kind").value, $("#cli-binary").value.trim());
+    $("#cli-refresh").onclick = () => refreshCliRuntime($("#provider-kind").value, $("#cli-binary").value.trim(), true);
+    for (const id of ["base_url", "codex_home", "api_key", "cli-binary"]) {
+      $("#" + id).addEventListener("input", invalidateModelRequest);
+    }
     $("#cli-binary").addEventListener("input", () => { captureProviderDraft(); syncCliRuntimeUi(); });
     ["model", "model-select", "base_url", "codex_home", "api_key"].forEach((id) => {
       const el = $("#" + id);
@@ -4264,8 +4388,7 @@ body.sheet-open .content { overflow: hidden; }
         const key = $("#api_key");
         const model = $("#model");
         if (switchedHosts) { if (key) key.value = ""; if (model) model.value = ""; }
-        const list = $("#model-options");
-        if (list) list.innerHTML = "";
+        invalidateModelRequest();
         const modelsHint = $("#byok-models-hint");
         if (modelsHint) modelsHint.textContent = "Type a model id, or load the list from the provider to check the connection.";
         syncProviderUi();
@@ -4314,39 +4437,7 @@ body.sheet-open .content { overflow: hidden; }
     syncPresetFromBaseUrl();
     syncProviderUi();
 
-    const loadBtn = $("#load-models");
-    if (loadBtn) loadBtn.onclick = async () => {
-      if (!ensureConfigReady()) return;
-      const input = $("#model");
-      const list = $("#model-options");
-      const hint = $("#byok-models-hint");
-      const requestId = ++byokModelsRequestId;
-      const view = modelsViewGeneration;
-      const expectedInput = input;
-      const expectedList = list;
-      const kind = $("#provider-kind").value;
-      const meta = providerMeta(kind);
-      const original = input ? input.value : "";
-      loadBtn.disabled = true;
-      if (hint) hint.textContent = "Contacting " + meta.label + "…";
-      setStatus("Loading models…");
-      try {
-        const value = await invoke("list_provider_models_cmd", { kind, baseUrl: $("#base_url").value.trim(), apiKey: $("#api_key").value.trim() || null });
-        if (requestId !== byokModelsRequestId || view !== modelsViewGeneration || $("#model") !== expectedInput || $("#model-options") !== expectedList || !expectedInput.isConnected) return;
-        const ids = Array.isArray(value) ? value.map((m) => String(m)).filter(Boolean) : [];
-        expectedList.innerHTML = ids.map((m) => "<option value=\"" + escapeAttr(m) + "\"></option>").join("");
-        if (hint) hint.textContent = ids.length ? ids.length + " models available from " + meta.label + ". Pick one from the Model menu, or type an ID." : "The connection returned no models. Enter a model ID, or check the server settings.";
-        setStatus("Models loaded");
-        return { ok: true, count: ids.length };
-      } catch (e) {
-        if (requestId !== byokModelsRequestId || view !== modelsViewGeneration || $("#model") !== expectedInput || !expectedInput.isConnected) return;
-        if (hint) hint.textContent = "Could not load models: " + String(e);
-        setStatus(String(e), "error");
-        return { ok: false, error: String(e) };
-      } finally {
-        if (requestId === byokModelsRequestId && view === modelsViewGeneration && $("#model") === expectedInput && expectedInput.isConnected) loadBtn.disabled = false;
-      }
-    };
+    $("#load-models").onclick = () => ensureConfigReady() && refreshModelCatalog();
 
     const emailToggle = $("#chatgpt-email-toggle");
     if (emailToggle) emailToggle.onclick = () => {
@@ -4386,7 +4477,8 @@ body.sheet-open .content { overflow: hidden; }
       const model = String(draft.model || "").trim();
       const a = draft.auth || "api_key";
       const kind = draft.kind || "open_ai_compatible";
-      if (!model && !isCliProvider(kind)) {
+      const homeOnly = savingCodexHomeOnly();
+      if (!model && !isCliProvider(kind) && !homeOnly) {
         const message = a === "chatgpt" && !isChatgptConnected(chatgptStatus) ? "Sign in with ChatGPT and choose a model before saving." : "Pick a model before saving.";
         showProviderFeedback(message, kind, a);
         setStatus(message, "error");
@@ -4402,6 +4494,32 @@ body.sheet-open .content { overflow: hidden; }
         modelsAdvancedOpen = true;
         $("#provider-advanced").open = true;
         $("#codex_home").focus();
+        return;
+      }
+      if (homeOnly) {
+        const previous = config.provider;
+        providerSavePending = true;
+        syncProviderEnabledUi();
+        try {
+          const saved = await saveSection("codex_home", codexHome || null, (error) => {
+            showProviderFeedback("Could not save Codex home. " + String(error), kind, a);
+          });
+          if (saved) {
+            // A later save of the active connection must keep the new home.
+            // Preserve any explicit home edit, including one made during the save.
+            const key = providerConnectionKey(previous.kind, previous.auth);
+            for (const draft of [providerDraftsByConnection[key], providerDraft]) {
+              if (draft && providerConnectionKey(draft.kind, draft.auth) === key &&
+                  String(draft.codex_home || "").trim() === String(previous.codex_home || "").trim()) {
+                draft.codex_home = config.provider.codex_home;
+              }
+            }
+            await refreshChatgptStatus({ render: true });
+          }
+        } finally {
+          providerSavePending = false;
+          syncProviderEnabledUi();
+        }
         return;
       }
       const typedKey = isCliProvider(kind) ? "" : String(draft.api_key || "").trim();
@@ -4452,7 +4570,6 @@ body.sheet-open .content { overflow: hidden; }
         syncProviderEnabledUi();
       }
       if (saved) {
-        chatgptModels = null;
         providerKeyReplaceOpen = false;
         await refreshChatgptStatus({ render: true });
         refreshKeySource();
@@ -4512,6 +4629,7 @@ body.sheet-open .content { overflow: hidden; }
         const value = await invoke("chatgpt_logout");
         if (requestId !== logoutRequestId) return;
         chatgptStatus = normalizeAuthStatus(value);
+        forgetCatalog("codex");
         setStatus("Signed out");
       } catch (e) { if (requestId === logoutRequestId) { chatgptStatus = normalizeAuthStatus({ state: "error", message: String(e) }); setStatus(String(e), "error"); } }
       finally { if (requestId === logoutRequestId) { chatgptLogoutPending = false; renderModels(); } }
@@ -4524,8 +4642,9 @@ body.sheet-open .content { overflow: hidden; }
     const modelsBtn = $("#chatgpt-models");
     if (modelsBtn) modelsBtn.onclick = async () => {
       if (!isChatgptConnected(chatgptStatus)) { setStatus("Sign in with ChatGPT before loading models"); return; }
-      if (await loadChatgptModelsIntoSelect(currentModelValue())) setStatus("Models refreshed");
+      await refreshModelCatalog({ chat: true });
     };
+    scheduleModelRefresh();
   }
 
   function renderSettings() {

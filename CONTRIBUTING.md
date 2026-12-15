@@ -96,7 +96,8 @@ Versions follow [semantic versioning](https://semver.org) and are cut automatica
 
 - Pull requests are squash-merged, so the PR title (not the branch commits) is what release-please reads. Keep titles in the `type(scope): Subject` form; CI rejects other titles.
 - Commit types decide the bump: `feat` raises the minor version, `fix` and `perf` raise the patch version, and a `!` after the type or a `BREAKING CHANGE:` footer raises the major version. While Selara is `0.x`, a breaking change raises the minor version instead.
-- After every merge to `main`, the Release workflow keeps one pull request open titled `chore(main): release X.Y.Z`. It bumps the workspace version in `Cargo.toml`, the desktop `package.json` and `tauri.conf.json`, refreshes `Cargo.lock`, and updates `CHANGELOG.md`.
+- The Release workflow checks the bundled Codex pin against the latest stable upstream version before invoking release-please. The same check runs in CI on release PRs. See [updating Codex](vendor/codex-runtime/README.md#updating-codex) for the daily automation and scoped exception.
+- After the check passes on `main`, the Release workflow keeps one pull request open titled `chore(main): release X.Y.Z`. It bumps the workspace version in `Cargo.toml`, the desktop `package.json` and `tauri.conf.json`, refreshes `Cargo.lock`, and updates `CHANGELOG.md`.
 - Merging that pull request creates the tag and release. The CLI workflow includes the native Codex runtime and license notices. The reusable desktop workflow publishes verified app/DMG, Homebrew, and signed updater assets. Production requires complete Apple and updater credentials. After verification, the workflow updates the [Homebrew tap](https://github.com/snowopsdev/homebrew-selara) for the latest stable release using a tap-specific deploy key. See [tap setup and recovery](docs/release-updater.md#homebrew-tap).
 - For manual recovery from an old tag, preserve the tag's source and existing release assets, then run the current workflow from `main`: `gh workflow run desktop-release.yml --ref main -f tag=v0.4.0`. Check the run with `gh run list --workflow desktop-release.yml` and `gh run watch <run-id>`. Existing assets are reused; conflicts fail rather than being overwritten.
 - All crates share the workspace version (`version.workspace = true`). Do not set a crate version by hand.
@@ -117,6 +118,8 @@ The managed CLI uses `selara serve --desktop-protocol`: bounded, versioned JSON 
 ### External CLI providers
 
 Settings → Providers includes Claude Code, Cursor, and OpenCode alongside the bundled Codex runtime and API connections. Install and sign in to the external CLI first, then choose it in Selara. The executable field accepts an absolute path or a command name; blank uses discovery. A blank model uses the CLI default. OpenCode model overrides use `provider/model` IDs.
+
+`cursor-agent --list-models` and `opencode models` run with bounded time and output in a private temporary directory. Claude Code offers aliases and manual IDs. Never send a prompt to probe for supported models. Test new catalog formats in `cli_provider.rs`, `providers.rs`, the app-server fixtures and the Settings DOM tests. The daily workflow checks the public CLI version responses and OpenRouter catalog without account credentials.
 
 Discovery looks for `claude`, `cursor-agent`, and `opencode`. The generic name `agent` is not automatically treated as Cursor because other products use it; a renamed Cursor installation can be selected explicitly.
 

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { JSDOM } from "jsdom";
 
 const htmlPath = fileURLToPath(new URL("../index.html", import.meta.url));
@@ -66,6 +67,7 @@ function makeHarness(options = {}) {
       case "chatgpt_login_cancel": return cancelLogin;
       case "chatgpt_logout": return Promise.resolve(logout);
       case "list_chatgpt_models_cmd": return next(modelQueue, ["gpt-5.4-mini"]);
+      case "model_catalog_scope": return Promise.resolve(createHash("sha256").update(JSON.stringify([args, options.credential])).digest("hex"));
       case "list_provider_models_cmd": return next(modelQueue, ["provider-model"]);
       case "accessibility_status": return next(axQueue, options.ax || "unknown");
       case "api_key_source": return Promise.resolve("none");
@@ -92,6 +94,7 @@ function makeHarness(options = {}) {
   }
 
   const dom = new JSDOM(HTML, {
+    url: "https://selara.example/",
     runScripts: "dangerously",
     pretendToBeVisual: true,
     beforeParse(window) {
@@ -551,6 +554,200 @@ test("persists an optional absolute Codex home only when saving", async () => {
     assert.equal(save.args.section, "provider");
     assert.equal(save.args.value.codex_home, "/Users/test/shared-codex");
     assert.equal(save.args.value.model, "saved-chat-model");
+  } finally { harness.close(); }
+});
+
+test("a new ChatGPT connection can save its home and discover a model before activation", async () => {
+  const home = "/tmp/custom-codex";
+  const active = config().provider;
+  const harness = makeHarness({
+    auth: { state: "connected", email: "one@example.test" },
+    saveQueue: [config({ provider: { ...active, codex_home: home } })],
+  });
+  try {
+    await harness.ready();
+    const { document } = harness.dom.window;
+    value(harness.dom, "model", "draft-api-model");
+    document.querySelector('[data-provider-choice="codex"]').click();
+    value(harness.dom, "codex_home", home);
+    document.querySelector("#save-models").click();
+    await harness.idle();
+    const save = callsFor(harness, "save_config_section").at(-1);
+    assert.equal(save?.args.section, "codex_home");
+    assert.equal(save.args.value, home);
+    document.querySelector("#chatgpt-models").click();
+    await harness.idle();
+    assert.ok(document.querySelector('#model-select option[value="gpt-5.4-mini"]'));
+    assert.equal(document.querySelector("#model-select").value, "");
+    assert.equal(document.querySelector("#save-models").textContent, "Use for Commands");
+
+    document.querySelector('[data-provider-choice="openai"]').click();
+    assert.equal(document.querySelector("#model").value, "draft-api-model");
+    document.querySelector("#save-models").click();
+    await harness.idle();
+    const apiSave = callsFor(harness, "save_config_section").at(-1);
+    assert.equal(apiSave.args.section, "provider");
+    assert.equal(apiSave.args.value.codex_home, home);
+  } finally { harness.close(); }
+});
+
+test("saving with an unchanged file key keeps model suggestions offline", async () => {
+  const offline = deferred();
+  const harness = makeHarness({ config: config({ provider: { ...config().provider, api_key: "fixture" } }), modelQueue: [["cached-id"], offline] });
+  try {
+    await harness.ready();
+    const { document } = harness.dom.window;
+    document.querySelector("#load-models").click();
+    await harness.idle();
+    document.querySelector("#store-keychain").checked = false;
+    document.querySelector("#save-models").click();
+    await harness.idle(5);
+    document.querySelector("#load-models").click();
+    offline.reject(new Error("offline"));
+    await harness.idle();
+    assert.equal(document.querySelector("#model-options option")?.value, "cached-id");
+  } finally { harness.close(); }
+});
+
+test("shared ChatGPT account refresh leaves the API catalog request usable", async () => {
+  const api = deferred();
+  const harness = makeHarness({ auth: { state: "connected", email: "one@example.test" }, modelQueue: [api, ["chat-id"]] });
+  try {
+    await harness.ready();
+    const { document } = harness.dom.window;
+    document.querySelector("#load-models").click();
+    document.querySelector("#chatgpt-account-controls").open = true;
+    document.querySelector("#chatgpt-models").click();
+    await harness.idle();
+    api.resolve(["api-id"]);
+    await harness.idle();
+    assert.equal(document.querySelector("#load-models").disabled, false);
+    assert.equal(document.querySelector("#model-options option").value, "api-id");
+    assert.ok(document.querySelector('#model-select option[value="chat-id"]'));
+  } finally { harness.close(); }
+});
+
+test("model discovery refreshes on open, caches only complete lists, and never edits a manual ID", async () => {
+  const harness = makeHarness({ modelQueue: [["new-image-text", "new-image-text"], [{ changed: "shape" }]] });
+  try {
+    await harness.ready();
+    const { document, localStorage } = harness.dom.window;
+    assert.equal(callsFor(harness, "list_provider_models_cmd").length, 0);
+    document.querySelector('[data-section="models"]').click();
+    await harness.idle();
+    assert.equal(document.querySelector("#model-options").children.length, 1);
+    assert.match(document.querySelector("#byok-models-hint").textContent, /Last refreshed/);
+    value(harness.dom, "model", "my-future-model");
+    document.querySelector("#load-models").click();
+    await harness.idle();
+    assert.match(document.querySelector("#byok-models-hint").textContent, /Cached.*Could not load models/);
+    assert.equal(document.querySelector("#model").value, "my-future-model");
+    const stored = localStorage.getItem("selara.models.openai");
+    assert.deepEqual(JSON.parse(stored).ids, ["new-image-text"]);
+    const offline = deferred();
+    const reopened = makeHarness({ modelQueue: [offline] });
+    try {
+      await reopened.ready();
+      const win = reopened.dom.window;
+      win.localStorage.setItem("selara.models.openai", stored);
+      win.document.querySelector('[data-section="models"]').click();
+      await reopened.idle();
+      assert.equal(win.document.querySelector("#model-options option").value, "new-image-text");
+      offline.reject(new Error("offline"));
+      await reopened.idle();
+      assert.match(win.document.querySelector("#byok-models-hint").textContent, /Cached.*offline/);
+    } finally { reopened.close(); }
+  } finally { harness.close(); }
+});
+
+test("changing the endpoint or credentials invalidates pending and cached suggestions", async () => {
+  const pending = deferred();
+  const harness = makeHarness({ modelQueue: [pending, ["draft-only"]] });
+  try {
+    await harness.ready();
+    const { document, localStorage } = harness.dom.window;
+    document.querySelector('[data-section="models"]').click();
+    await harness.idle();
+    value(harness.dom, "base_url", "https://new.example/v1");
+    value(harness.dom, "api_key", "draft-key");
+    pending.resolve(["old-endpoint"]);
+    await harness.idle();
+    assert.equal(document.querySelector("#model-options").children.length, 0);
+    document.querySelector("#load-models").click();
+    await harness.idle();
+    assert.equal(document.querySelector("#model-options option").value, "draft-only");
+    assert.equal(localStorage.getItem("selara.models.openai"), null);
+    value(harness.dom, "api_key", "another-key");
+    assert.equal(document.querySelector("#model-options").children.length, 0);
+    document.querySelector('[data-section="general"]').click();
+    document.querySelector('[data-section="models"]').click();
+    await harness.idle();
+    assert.equal(callsFor(harness, "list_provider_models_cmd").length, 2, "no automatic request with draft credentials");
+  } finally { harness.close(); }
+});
+
+test("rotating an external API key cannot reuse the prior catalog when offline", async () => {
+  const offline = deferred();
+  const options = { credential: "before", modelQueue: [["previous-account"], offline] };
+  const harness = makeHarness(options);
+  try {
+    await harness.ready();
+    const { document } = harness.dom.window;
+    document.querySelector('[data-section="models"]').click();
+    await harness.idle();
+    assert.equal(document.querySelector("#model-options option").value, "previous-account");
+    options.credential = "after";
+    document.querySelector("#load-models").click();
+    await harness.idle();
+    offline.reject(new Error("offline"));
+    await harness.idle();
+    assert.equal(document.querySelector("#model-options").children.length, 0);
+    assert.doesNotMatch(document.querySelector("#byok-models-hint").textContent, /Cached/);
+  } finally { harness.close(); }
+});
+
+test("a switched ChatGPT account cannot inherit the previous account's cache or silently select a new model", async () => {
+  const auth = { state: "connected", email: "one@example.test", plan: "pro" };
+  const failure = deferred();
+  const harness = makeHarness({ auth, config: config({ provider: { auth: "chatgpt", model: "" } }), modelQueue: [["private-model"], failure] });
+  try {
+    await harness.ready();
+    const { document, localStorage } = harness.dom.window;
+    document.querySelector('[data-section="models"]').click();
+    await harness.idle(5);
+    assert.ok(document.querySelector('#model-select option[value="private-model"]'));
+    assert.equal(document.querySelector("#model-select").value, "");
+    assert.doesNotMatch(localStorage.getItem("selara.models.codex"), /one@example/);
+    document.querySelector('[data-section="general"]').click();
+    auth.email = "two@example.test";
+    document.querySelector('[data-section="models"]').click();
+    await harness.idle(5);
+    failure.reject(new Error("offline"));
+    await harness.idle();
+    assert.equal(document.querySelector('#model-select option[value="private-model"]'), null);
+    assert.doesNotMatch(document.querySelector("#chatgpt-models-hint").textContent, /Cached/);
+    assert.match(document.querySelector("#chatgpt-models-hint").textContent, /offline/);
+  } finally { harness.close(); }
+});
+
+test("CLI connections offer suggestions, retain manual IDs and check updates only on demand", async () => {
+  const harness = makeHarness({ modelQueue: [["api"], ["opus"], ["new-cursor"], ["vendor/model"]] });
+  try {
+    await harness.ready();
+    const { document } = harness.dom.window;
+    assert.equal(callsFor(harness, "cli_provider_status").some(call => call.args.checkUpdates), false);
+    document.querySelector('[data-section="models"]').click();
+    await harness.idle();
+    for (const [id, suggestion] of [["claude", "opus"], ["cursor", "new-cursor"], ["opencode", "vendor/model"]]) {
+      document.querySelector('[data-provider-choice="' + id + '"]').click();
+      value(harness.dom, "model", "custom-" + id);
+      await harness.idle();
+      assert.equal(document.querySelector("#model-options option").value, suggestion);
+      assert.equal(document.querySelector("#model").value, "custom-" + id);
+      assert.match(document.querySelector("#byok-models-hint").textContent, id === "claude" ? /aliases/ : /CLI default/);
+      assert.equal(callsFor(harness, "cli_provider_status").at(-1).args.checkUpdates, true);
+      assert.equal(callsFor(harness, "list_provider_models_cmd").at(-1).args.apiKey, null);
+    }
   } finally { harness.close(); }
 });
 
@@ -1408,7 +1605,7 @@ test("restores saved CLI connections and saves executable/model without API cred
     assert.equal(document.querySelector("#cli-binary").value, "/Applications/CLI Tools/claude");
     assert.equal(document.querySelector("#cli-fields").hidden, false);
     assert.equal(document.querySelector("#byok-key-wrap").hidden, true);
-    assert.equal(document.querySelector("#load-models").hidden, true);
+    assert.equal(document.querySelector("#load-models").hidden, false);
     assert.equal(document.querySelector("#chatgpt-fields").style.display, "none");
     value(harness.dom, "model", "");
     value(harness.dom, "cli-binary", "/custom/claude");
