@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1](https://github.com/snowopsdev/selara/compare/v0.8.0...v0.8.1) (2026-12-15)
+
+
+### Bug fixes
+
+* **providers:** Keep model lists current across connections ([e8630e4](https://github.com/snowopsdev/selara/commit/e8630e404313c861395544e4ffe500e038b7cefe))
+* **providers:** Keep model lists current across connections ([#184](https://github.com/snowopsdev/selara/issues/184)) ([c54549d](https://github.com/snowopsdev/selara/commit/c54549d254087c6be8087f1c75e3da9578e3ba87))
+
 ## [0.8.0](https://github.com/snowopsdev/selara/compare/v0.7.0...v0.8.0) (2026-12-14)
 
 ### What’s new
