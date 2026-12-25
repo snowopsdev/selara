@@ -730,6 +730,27 @@ test("a switched ChatGPT account cannot inherit the previous account's cache or 
   } finally { harness.close(); }
 });
 
+test("an API-key setup loads without waiting for the ChatGPT account or unused CLIs", async () => {
+  const account = deferred();
+  const harness = makeHarness({ authQueue: [account] });
+  try {
+    await harness.ready();
+    const { document } = harness.dom.window;
+    assert.equal(document.querySelector("#save-status").textContent, "Loaded");
+    assert.equal(callsFor(harness, "history_list").length, 1);
+    assert.equal(callsFor(harness, "cli_provider_status").length, 0);
+
+    document.querySelector('[data-section="models"]').click();
+    await harness.idle();
+    assert.deepEqual(callsFor(harness, "cli_provider_status").map((call) => call.args.kind).sort(), ["claude_cli", "cursor_cli", "open_code_cli"]);
+    assert.match(document.querySelector('[data-provider-choice="codex"]').textContent, /Checking/);
+
+    account.resolve({ state: "connected", logged_in: true, via_chatgpt: true, plan: "pro", message: "ChatGPT account connected" });
+    await harness.idle();
+    assert.doesNotMatch(document.querySelector('[data-provider-choice="codex"]').textContent, /Checking/);
+  } finally { harness.close(); }
+});
+
 test("CLI connections offer suggestions, retain manual IDs and check updates only on demand", async () => {
   const harness = makeHarness({ modelQueue: [["api"], ["opus"], ["new-cursor"], ["vendor/model"]] });
   try {

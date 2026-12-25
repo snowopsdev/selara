@@ -757,9 +757,6 @@ button.icon-btn svg { width: 13px; height: 13px; }
 #status-refresh svg { width: 24px; height: 24px; }
 #status-refresh:active { color: var(--ink); }
 #status-refresh:disabled { opacity: .55; }
-@media (min-height: 596px) {
-  #section-status { padding-top: clamp(12px, 5.6vh, 38px); }
-}
 .status-hero, .setup-head {
   display: grid; grid-template-columns: minmax(0, 1fr) 51%; align-items: center;
   padding: 20px 10px 24px 24px; background: var(--invitation); border-radius: 16px;
@@ -788,7 +785,8 @@ button.icon-btn svg { width: 13px; height: 13px; }
   height: 40px; font-size: 17px; font-weight: 600; border-radius: 10px;
 }
 #status-try-open svg { width: 19px; height: 19px; }
-.status-details-label { margin: 25px 0 8px; font-size: 21px; font-weight: 700; letter-spacing: -.025em; }
+.status-details-label { margin: 22px 0 9px; font-size: 16px; font-weight: 650; letter-spacing: -.015em; }
+.status-pips { padding: 0 6px; border: 1px solid var(--hairline); border-radius: var(--radius-group); background: var(--glass); }
 .status-pip { scroll-margin: 6px; }
 .status-pip + .status-pip { border-top: 1px solid var(--hairline); }
 .pip-face {
@@ -803,7 +801,7 @@ button.icon-btn svg { width: 13px; height: 13px; }
 .pip-face[aria-expanded="true"] .chev { transform: none; }
 .pip-face .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pip-pop {
-  padding: 16px; margin-bottom: 12px; border-radius: 12px; background: var(--glass);
+  padding: 14px 16px; margin: 0 2px 8px; border-radius: 9px; background: var(--glass-strong); border: 1px solid var(--hairline);
   animation: panel-in var(--motion-panel) var(--ease-out); transform-origin: top center;
 }
 @media (max-height: 595px), (max-width: 820px) {
@@ -811,7 +809,7 @@ button.icon-btn svg { width: 13px; height: 13px; }
   .status-hero h2 { font-size: 48px; }
   .status-hero .kc { height: 32px; font-size: 17px; min-width: 38px; }
   #status-try-open { margin-top: 18px; height: 36px; font-size: 15px; }
-  .status-details-label { margin: 18px 0 6px; font-size: 18px; }
+  .status-details-label { margin: 16px 0 7px; font-size: 15px; }
   .pip-face { min-height: 40px; font-size: 14px; }
 }
 .pip-pop .status-card-head { display: block; }
@@ -831,6 +829,7 @@ button.icon-btn svg { width: 13px; height: 13px; }
 .setup-steps + .status-details-label { margin-top: 14px; }
 .setup-head h2 { font-size: clamp(30px, 4vw, 38px); }
 .setup-head p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.setup-count { display: inline-block; margin-top: 9px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--glass-strong); }
 .setup-progress { height: 4px; margin: 10px 0; border-radius: 99px; background: var(--hairline); overflow: hidden; }
 .setup-progress i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width var(--motion-spring) var(--ease-spring); }
 .setup-steps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -1088,10 +1087,10 @@ input[type="checkbox"].switch:focus-visible { outline: 2px solid var(--accent); 
 .hx-chip .n { color: var(--muted); margin-left: 3px; font-variant-numeric: tabular-nums; }
 .hx-chip[aria-pressed="true"] { background: var(--selected); border-color: transparent; color: var(--ink); font-weight: 600; }
 .hx-chip[aria-pressed="true"] .n { color: inherit; }
-.hx-day { font-size: 14px; font-weight: 650; margin: 20px 0 0; }
+.hx-day { font-size: 13px; font-weight: 600; color: var(--muted); margin: 18px 2px 7px; }
 #history-list { padding: 0; background: none; border: 0; }
-.hx-group { border-bottom: 1px solid var(--hairline); }
-#history-list .hist-item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px 2px; margin: 0; border-top: 1px solid var(--hairline); }
+.hx-group { padding: 0 14px; border: 1px solid var(--hairline); border-radius: var(--radius-group); background: var(--glass); }
+#history-list .hist-item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 13px 0; margin: 0; border-top: 1px solid var(--hairline); }
 #history-list .hist-item:first-child { border-top: 0; }
 .hx-ic { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }
 #history-list .hist-main { min-width: 0; }
@@ -1149,8 +1148,10 @@ h3.hx-meta { margin: 0; font-weight: 400; }
 .ux-empty-note { position: absolute; inset: 0 0 12px; margin: 0; display: grid; place-content: center; text-align: center; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .ux-share { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin: 14px 0 8px; gap: 2px; }
 .ux-share i { display: block; min-width: 3px; }
-.ux-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
-.ux-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.ux-legend { font-size: 13px; margin: 12px 0 0; padding: 0 12px; list-style: none; border: 1px solid var(--hairline); border-radius: var(--radius-group); background: var(--glass); }
+.ux-legend li { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.ux-legend li + li { border-top: 1px solid var(--hairline); }
+.ux-legend li::after { content: attr(data-count); margin-left: auto; padding-left: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ux-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 #usage-details { margin-top: 14px; }
 #usage-details > summary { cursor: default; font-weight: 600; font-size: 13px; padding: 4px 2px; width: max-content; border-radius: 4px; }
@@ -1228,12 +1229,16 @@ body.sheet-open .content { overflow: hidden; }
 #section-general .panel, #section-limits .panel:not(.ruler-panel) {
   background: transparent; border: none; border-bottom: 1px solid var(--hairline); padding: 0 0 8px; border-radius: 0;
 }
-#section-general .form-row { grid-template-columns: 26% minmax(0, 1fr); padding-block: 5px 12px; }
-#section-general .section-label { margin-top: 18px; }
+#section-general .panel { padding: 0; }
+#section-general .form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); gap: 28px; align-items: start; padding-block: 16px; }
+#section-general .row-lead label { margin: 0 0 3px; font-size: 14px; font-weight: 500; }
 #section-general .field-hint, .group-row .row-text span { font-size: 12.5px; }
-#section-general .keycap-recorder { height: 40px; background: var(--glass); }
-#section-general .form-row > label, .group-row .row-text strong { font-size: 14px; }
-#section-general .group-row { padding: 4px 0 10px; }
+#section-general .keycap-recorder { height: 36px; min-width: 0; align-self: stretch; background: var(--glass); }
+#section-general .lang-combo { width: 100%; }
+#section-general .recorder-hint:empty { display: block; }
+.group-row .row-text strong { font-size: 14px; }
+#section-general .group-row { padding: 16px 0; }
+#section-general #autostart-hint:empty { display: none; }
 
 /* General: keycap recorder, language combo box, app chips. */
 .keycap-recorder {
@@ -1888,7 +1893,7 @@ body.sheet-open .content { overflow: hidden; }
     });
     // Each page opens at its top, title included, like a Settings pane.
     if (changed && content) content.scrollTop = 0;
-    if (id === "models") scheduleModelRefresh();
+    if (id === "models") { probeCliRuntimes(); scheduleModelRefresh(); }
   }
   showSection("status");
   $(".content").addEventListener("scroll", (ev) => {
@@ -1952,6 +1957,8 @@ body.sheet-open .content { overflow: hidden; }
   let usageConfirmPending = false;
   let usageError = "";
   let providerStatusRequestId = 0;
+  // The provider label on Status holds a connection check's result.
+  let statusProviderChecked = false;
   // Status readiness (design 3A): where the active provider's key lives, the
   // usage ledger (fetched only once everything else is ready), and the
   // provider that passed a check or a try-it run in this session.
@@ -2141,7 +2148,7 @@ body.sheet-open .content { overflow: hidden; }
       '<div class="ux-axis" aria-hidden="true"><span>' + escapeHtml(usageDayLabel(daily[0].day)) + '</span><span>' + escapeHtml(usageDayLabel(daily[Math.floor(daily.length / 2)].day)) + '</span><span>Today</span></div>' +
       (share.length
         ? '<div class="ux-share" role="img" aria-label="Share of all-time requests by model">' + share.map((s) => '<i style="flex:' + s.requests + ';background:' + escapeAttr(s.color) + '" title="' + escapeAttr(s.label + " · " + s.pct + "%") + '"></i>').join("") + '</div>' +
-          '<ul class="ux-legend" id="usage-legend">' + share.map((s) => '<li><i style="background:' + escapeAttr(s.color) + '"></i>' + escapeHtml(s.label) + " · " + s.pct + "%</li>").join("") + "</ul>"
+          '<ul class="ux-legend" id="usage-legend">' + share.map((s) => '<li data-count="' + escapeAttr(fmtCount(s.requests) + (s.requests === 1 ? " request" : " requests")) + '"><i style="background:' + escapeAttr(s.color) + '"></i>' + escapeHtml(s.label) + " · " + s.pct + "%</li>").join("") + "</ul>"
         : "") +
       "</div>";
   }
@@ -2732,6 +2739,7 @@ body.sheet-open .content { overflow: hidden; }
     // Any pending provider check belongs to the previous view. Its response
     // must not write into detached status details after a refresh.
     providerStatusRequestId += 1;
+    statusProviderChecked = false;
     const s = $("#section-status");
     const r = statusReadiness();
     const { p, kind, meta, auth, sv, sup, running, trust, axUnverified } = r;
@@ -2847,7 +2855,7 @@ body.sheet-open .content { overflow: hidden; }
       const current = steps.find((step) => !r.steps[step.key]);
       const left = steps.length - done;
       body =
-        "<div class=\"setup-head\"><div><h2>Welcome to Selara</h2><p>" + (done ? (left === 1 ? "One step left." : "Two steps left.") : "Three steps, about a minute.") + "</p></div></div>" +
+        "<div class=\"setup-head\"><div><h2>Welcome to Selara</h2><p>" + (done ? (left === 1 ? "One step left." : "Two steps left.") : "Three steps, about a minute.") + "</p><span class=\"setup-count\">" + done + " of 3 done</span></div></div>" +
         "<div class=\"setup-progress\" role=\"progressbar\" aria-label=\"Setup progress\" aria-valuemin=\"0\" aria-valuemax=\"3\" aria-valuenow=\"" + done + "\"><i style=\"width:" + Math.round((Math.min(lastSetupDone, done) / 3) * 100) + "%\"></i></div>" +
         "<ol class=\"setup-steps\">" + steps.map((step, i) => {
           const isDone = r.steps[step.key];
@@ -2894,7 +2902,6 @@ body.sheet-open .content { overflow: hidden; }
       setStatus(busy);
       try {
         await invoke(cmd);
-        await new Promise((resolve) => setTimeout(resolve, 600));
         await refreshStatus();
         setStatus("Status refreshed");
       } catch (e) {
@@ -2913,6 +2920,8 @@ body.sheet-open .content { overflow: hidden; }
       setStatus("Refreshing status…");
       try {
         config = normalizeConfigForUi(await invoke("get_config"));
+        // The active provider may have been switched to a CLI elsewhere.
+        probeCliRuntimes(config.provider.kind);
       } catch (_) { /* keep the copy we have; the details below still refresh */ }
       await refreshStatus();
       setStatus("Status refreshed");
@@ -2938,6 +2947,7 @@ body.sheet-open .content { overflow: hidden; }
       const dot = document.querySelector("#status-provider .status-dot");
       const state = $("#status-provider-state");
       const requestId = ++providerStatusRequestId;
+      statusProviderChecked = true;
       const expectedOut = out;
       btn.disabled = true;
       out.classList.remove("error");
@@ -2950,6 +2960,8 @@ body.sheet-open .content { overflow: hidden; }
           cliRuntimes.set(JSON.stringify([kind, String(p.cli_binary || "").trim()]), runtime);
           setDot(dot, runtime.installed ? "ok" : "unknown");
           state.textContent = cliRuntimeLabel(runtime);
+          // The label matches the stored version again, so later checks may update it.
+          statusProviderChecked = false;
           out.textContent = runtime.message;
           setStatus(runtime.installed ? "CLI available" : "CLI unavailable", runtime.installed ? "info" : "error");
         } else if (auth === "chatgpt") {
@@ -3362,37 +3374,34 @@ body.sheet-open .content { overflow: hidden; }
       "<h1 data-tauri-drag-region>General</h1>" +
       "<p class=\"lead\">Choose how Selara works across your apps.</p>" +
       configGateMarkup("general-config-gate") +
-      "<div class=\"section-label\">Shortcut</div>" +
       "<div class=\"panel\">" +
       "<div class=\"form-row\">" +
-      "<label for=\"hotkey\">Custom instruction hotkey</label>" +
+      "<div class=\"row-lead\"><label for=\"hotkey\">Custom instruction hotkey</label>" +
+      "<p class=\"field-hint\">Opens the instruction prompt for the text you have selected.</p></div>" +
       "<div class=\"control-stack\">" +
       "<button type=\"button\" class=\"keycap-recorder\" id=\"hotkey\" data-state=\"idle\" aria-describedby=\"hotkey-hint\" value=\"" + escapeAttr(g.hotkey || "ctrl+shift+space") + "\"" + editAttr + "></button>" +
       "<p class=\"field-hint recorder-hint\" id=\"hotkey-hint\"></p>" +
       "</div></div>" +
       "</div>" +
-      "<div class=\"section-label\">Language</div>" +
       "<div class=\"panel\">" +
       "<div class=\"form-row\">" +
-      "<label for=\"language-picker\">Reply in</label>" +
+      "<div class=\"row-lead\"><label for=\"language-picker\">Reply in</label>" +
+      "<p class=\"field-hint\">Used by commands with the {{language}} placeholder.</p></div>" +
       "<div class=\"control-stack\">" +
       "<div class=\"lang-combo\"><input id=\"language-picker\" role=\"combobox\" aria-autocomplete=\"list\" aria-expanded=\"false\" aria-controls=\"language-list\" autocomplete=\"off\" spellcheck=\"false\" value=\"" + escapeAttr(lang.name) + "\"" + editAttr + " />" +
       "<span class=\"lang-code\" id=\"language-code\">" + escapeHtml(lang.code) + "</span>" + CHEVRON_DOWN_SVG +
       "<ul class=\"lang-list\" id=\"language-list\" role=\"listbox\" aria-label=\"Languages\" hidden></ul></div>" +
       "<input type=\"hidden\" id=\"language\" value=\"" + escapeAttr(g.language || "en") + "\"" + editAttr + " />" +
-      "<p class=\"field-hint\">Used by commands with the {{language}} placeholder.</p>" +
       "</div></div>" +
       "</div>" +
-      "<div class=\"section-label\">Never run in</div>" +
       "<div class=\"panel\">" +
-      "<div class=\"form-row top\">" +
-      "<label for=\"excluded-add\">Excluded apps</label>" +
+      "<div class=\"form-row\">" +
+      "<div class=\"row-lead\"><label for=\"excluded-add\">Excluded apps</label>" +
+      "<p class=\"field-hint\">Selara never runs in these apps. Add an app, a bundle ID or a prefix ending in *.</p></div>" +
       "<div class=\"control-stack\">" +
       "<div class=\"app-chips\" id=\"excluded-apps\" role=\"group\" aria-label=\"Excluded apps\"></div>" +
-      "<p class=\"field-hint\">Selara skips these apps entirely. Add an app, a bundle ID or a prefix ending in *.</p>" +
       "</div></div>" +
       "</div>" +
-      "<div class=\"section-label\">Startup</div>" +
       "<div class=\"panel\">" +
       "<div class=\"group-row\"><label class=\"row-text\" for=\"autostart\" style=\"margin:0\"><strong>Start at login</strong><span>Open Selara in the background when you log in.</span></label>" +
       "<input type=\"checkbox\" class=\"switch\" id=\"autostart\"" + editAttr + " /></div>" +
@@ -3535,8 +3544,16 @@ body.sheet-open .content { overflow: hidden; }
       chatgptStatus = normalizeAuthStatus({ state: "error", message: String(e), logged_in: false, via_chatgpt: false });
     }
     if (options.render) renderModels();
+    accountSettled();
     return chatgptStatus;
   }
+  // Readiness depends on the account for a ChatGPT connection, so Status
+  // follows each new account result.
+  function accountSettled() {
+    // At launch, load() reads status itself once the account is known.
+    if (settingsLoaded && config.provider.auth === "chatgpt") refreshStatus();
+  }
+  let settingsLoaded = false;
 
   function providerDraftValue(p, key, fallback) {
     return p[key] === undefined || p[key] === null ? fallback : p[key];
@@ -3821,6 +3838,7 @@ body.sheet-open .content { overflow: hidden; }
     captureProviderDraft();
     chatgptStatus = status;
     renderModels();
+    accountSettled();
     return false;
   }
 
@@ -3857,12 +3875,36 @@ body.sheet-open .content { overflow: hidden; }
   function syncCliRuntimeUi() {
     const kind = $("#provider-kind") && $("#provider-kind").value;
     syncProviderListStatus();
+    // Status shows the active CLI's version. Set the label in place, since a
+    // full redraw would discard a running connection check, and leave it
+    // alone once it holds a check's own result.
+    const active = config && config.provider;
+    const statusState = $("#status-provider-state");
+    if (statusState && !statusProviderChecked && active && active.enabled !== false && isCliProvider(active.kind)) {
+      statusState.textContent = cliRuntimeLabel(cliRuntimeFor(active.kind, String(active.cli_binary || "").trim()));
+    }
     if (!isCliProvider(kind)) return;
     const runtime = cliRuntimeFor(kind, $("#cli-binary").value.trim());
     $("#provider-runtime-version").textContent = cliRuntimeLabel(runtime);
     $("#provider-detail-description").textContent = runtime.binary || ((providerMeta(kind).binary || "CLI") + " on your PATH");
     $("#cli-runtime-status").textContent = runtime.pending ? "Checking the executable…" : (runtime.message || "Use automatic discovery, or enter an executable name or absolute path.");
     $("#cli-refresh").disabled = !configIsReady() || !!runtime.pending;
+  }
+  // Version checks for the CLI providers. `only` limits it to one kind.
+  let cliRuntimesProbed = false;
+  function probeCliRuntimes(only) {
+    if (!configIsReady()) return;
+    if (!only) {
+      if (cliRuntimesProbed) return;
+      cliRuntimesProbed = true;
+    }
+    for (const kind of Object.keys(PROVIDERS).filter(isCliProvider)) {
+      if (only && kind !== only) continue;
+      const saved = config.provider.kind === kind ? config.provider : (config.provider_connections || {})[kind + ":api_key"];
+      const binary = saved && saved.cli_binary || "";
+      // The launch check for the active CLI already covers it.
+      if (!cliRuntimes.has(JSON.stringify([kind, binary]))) refreshCliRuntime(kind, binary);
+    }
   }
   async function refreshCliRuntime(kind, binary, checkUpdates = false) {
     if (!configIsReady() || !isCliProvider(kind)) return;
@@ -5068,7 +5110,7 @@ body.sheet-open .content { overflow: hidden; }
       "<div class=\"toolbar cmd-toolbar\">" +
       segmentedHtml("cmd-view", [{ value: "list", label: "List" }, { value: "grid", label: "Grid" }], commandView) +
       "<span class=\"cmd-lead\" aria-hidden=\"true\"></span>" +
-      "<button type=\"button\" class=\"btn secondary\" id=\"cmd-more\" aria-expanded=\"false\" aria-controls=\"cmd-pack-tools\">More</button>" +
+      "<button type=\"button\" class=\"btn secondary\" id=\"cmd-more\" aria-expanded=\"false\" aria-controls=\"cmd-pack-tools\">Import &amp; Export</button>" +
       "<button type=\"button\" class=\"btn\" id=\"cmd-new\"" + configEditAttr() + ">" + PLUS_SVG + "New command</button>" +
       "</div>" +
       "<div class=\"command-pack-tools\" id=\"cmd-pack-tools\" hidden>" +
@@ -6663,7 +6705,7 @@ body.sheet-open .content { overflow: hidden; }
     s.innerHTML =
       "<div class=\"hx-head\" data-tauri-drag-region><h1 data-tauri-drag-region>History</h1>" +
       (has ? "<label class=\"search\">" + HX_SEARCH_SVG + "<input id=\"history-search\" type=\"search\" placeholder=\"Search history\" aria-label=\"Search history\" autocomplete=\"off\" spellcheck=\"false\" value=\"" + escapeAttr(historyQuery) + "\"/></label>" : "") + "</div>" +
-      "<p class=\"lead\">Your last 50 rewrites, including ones Selara couldn't apply. To undo a replacement, use the app's native undo command.</p>" +
+      "<p class=\"lead\">Your last 50 rewrites. To undo one, use the app's native undo command.</p>" +
       (has ? "<div class=\"hx-chips\" id=\"history-chips\" role=\"toolbar\" aria-label=\"Filter history\">" + chip("all", "All", historyEntries.length) +
         (attention ? chip("attention", "Needs attention", attention) : "") + apps.map((app) => chip("app:" + app, app)).join("") + "</div>" : "") +
       "<div id=\"history-list\"></div>" +
@@ -6934,22 +6976,25 @@ body.sheet-open .content { overflow: hidden; }
       configLoadError = "";
       configLoaded = true;
       renderSettings();
-      for (const kind of Object.keys(PROVIDERS).filter(isCliProvider)) {
-        const saved = config.provider.kind === kind ? config.provider : (config.provider_connections || {})[kind + ":api_key"];
-        refreshCliRuntime(kind, saved && saved.cli_binary || "");
-      }
+      // Each probe spawns a CLI. Only the active one affects readiness; the
+      // rest wait until Providers is opened.
+      probeCliRuntimes(config.provider.kind);
+      if ($("#section-models.active")) probeCliRuntimes();
       const account = refreshChatgptStatus();
-      // Only the ChatGPT connection needs this lookup to determine readiness.
-      if (config.provider.auth === "chatgpt") await account;
+      const history = refreshHistoryData().then(() => { renderHistory(); refreshTrySamples(); });
+      // Only the ChatGPT connection needs the account to determine readiness,
+      // and it must be known before a service event can draw Status.
+      // Starting the Codex runtime can take seconds, so other connections
+      // load without it and pick the account up when it arrives.
+      const needsAccount = config.provider.auth === "chatgpt";
+      if (needsAccount) await account;
       // The service starts alongside the window. Subscribe before reading
       // its state so a startup event cannot get lost while history loads.
       await listenForServeChanges();
-      await refreshStatus();
-      await account;
-      renderModels();
-      await refreshHistoryData();
-      renderHistory();
-      refreshTrySamples();
+      await Promise.all([refreshStatus(), history]);
+      if (needsAccount) renderModels();
+      else account.then(renderModels);
+      settingsLoaded = true;
       setStatus("Loaded");
     } catch (e) {
       const msg = String(e);

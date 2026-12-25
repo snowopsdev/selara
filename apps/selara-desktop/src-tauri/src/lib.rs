@@ -55,9 +55,13 @@ impl Maintenance {
 impl Drop for Maintenance {
     fn drop(&mut self) {
         MAINTENANCE.store(false, Ordering::SeqCst);
+        // It can begin and end between two polls; make the next one publish.
+        TRAY_DIRTY.store(true, Ordering::SeqCst);
     }
 }
+static TRAY_DIRTY: AtomicBool = AtomicBool::new(false);
 
+// Stays on the main thread so its reply cannot overtake a later write.
 #[tauri::command]
 fn get_config() -> Result<AppConfig, String> {
     let path = AppConfig::default_path();
@@ -94,7 +98,7 @@ fn save_config_section(
 }
 
 /// Where the current provider's key comes from (env, keychain, config, none).
-#[tauri::command]
+#[tauri::command(async)]
 fn api_key_source() -> Result<ApiKeySource, String> {
     let cfg = AppConfig::load_or_init(&AppConfig::default_path()).map_err(|e| e.to_string())?;
     Ok(cfg.api_key_source())
@@ -224,6 +228,7 @@ fn config_path() -> String {
 }
 
 /// Transformations `selara serve` recorded, newest first (see `selara_core::history`).
+// Stays on the main thread so its reply cannot overtake a later write.
 #[tauri::command]
 fn history_list() -> Result<Vec<HistoryEntry>, String> {
     history::load(&history::history_path(&AppConfig::default_path())).map_err(|e| e.to_string())
@@ -479,7 +484,7 @@ fn pid_alive(pid: u32) -> bool {
 }
 
 /// Token totals and estimated cost from the local `usage.jsonl` ledger.
-#[tauri::command]
+#[tauri::command(async)]
 fn usage_summary() -> Result<UsageSummary, String> {
     let path = usage::usage_path(&AppConfig::default_path());
     usage::summary(&path).map_err(|e| e.to_string())
@@ -567,6 +572,8 @@ const STOP_GRACE: Duration = Duration::from_secs(2);
 #[derive(Default)]
 struct Supervisor {
     request_sequence: AtomicU64,
+    /// Counts log lines, so a poll can tell that Status has new output.
+    log_sequence: AtomicU64,
     /// Serializes every start / stop / restart.
     ///
     /// The checks that decide whether to spawn read `child` and the pidfile,
@@ -625,6 +632,7 @@ impl Supervisor {
             log.pop_front();
         }
         log.push_back(line);
+        self.log_sequence.fetch_add(1, Ordering::Relaxed);
     }
 
     fn set_error(&self, err: Option<String>) {
@@ -800,13 +808,71 @@ fn refresh_command_menu(app: &AppHandle) {
     let _ = app.run_on_main_thread(move || refresh_command_menu_main(&handle));
 }
 
-/// Config can also be edited by `selara` or another Settings process. Keep the
-/// tray's command list current even when no protocol status frame arrives.
+/// Config can be edited by `selara` or another Settings process, an external
+/// `serve` can start or exit, and the login item can change, all without a
+/// protocol status frame. Poll for those and publish when one has changed.
 fn spawn_command_menu_refreshes(app: AppHandle) {
-    std::thread::spawn(move || loop {
-        std::thread::sleep(Duration::from_secs(2));
-        refresh_command_menu(&app);
+    std::thread::spawn(move || {
+        let mut seen = tray_stamp(&app);
+        let mut seen_log = app
+            .state::<Supervisor>()
+            .log_sequence
+            .load(Ordering::Relaxed);
+        loop {
+            std::thread::sleep(Duration::from_secs(2));
+            let sup = app.state::<Supervisor>();
+            // A stop takes the child before its process exits, which would
+            // read as an external serve. Look again once the change is done.
+            let stamp = match sup.transition.try_lock() {
+                Err(std::sync::TryLockError::WouldBlock) => continue,
+                _settled => tray_stamp(&app),
+            };
+            // Publishing parses the config and replaces every menu item on
+            // the main thread, so only do it when an input has changed.
+            let log = sup.log_sequence.load(Ordering::Relaxed);
+            let dirty = TRAY_DIRTY.swap(false, Ordering::SeqCst);
+            if dirty || stamp != seen {
+                seen = stamp;
+                seen_log = log;
+                notify(&app);
+            } else if log != seen_log {
+                // New output only concerns the Status page. Rebuilding the
+                // menu for it could loop, since a failed rebuild logs.
+                seen_log = log;
+                let _ = app.emit("serve-changed", ());
+            }
+        }
     });
+}
+
+/// Everything the tray and the Status page show that can change without a
+/// status frame. Cheap enough to poll from a worker thread.
+#[derive(PartialEq)]
+struct TrayStamp {
+    config: Option<(std::time::SystemTime, u64)>,
+    managed: bool,
+    /// Pid of a running `serve`, ours or external.
+    service: Option<u32>,
+    recording: bool,
+    maintenance: bool,
+    active: bool,
+    login: bool,
+}
+
+fn tray_stamp(app: &AppHandle) -> TrayStamp {
+    let sup = app.state::<Supervisor>();
+    let service = serve_status();
+    TrayStamp {
+        config: std::fs::metadata(AppConfig::default_path())
+            .ok()
+            .and_then(|meta| Some((meta.modified().ok()?, meta.len()))),
+        managed: sup.managed_pid().is_some(),
+        service: service.pid.filter(|_| service.running),
+        recording: shortcut_recording::active(),
+        maintenance: MAINTENANCE.load(Ordering::SeqCst),
+        active: sup.active_run().is_some(),
+        login: app.autolaunch().is_enabled().unwrap_or(false),
+    }
 }
 
 /// Re-sync the tray items and tell the Settings window something changed.
@@ -852,6 +918,24 @@ fn notify(app: &AppHandle) {
         refresh_command_menu_main(&handle);
         let _ = handle.emit("serve-changed", ());
     });
+}
+
+/// How often an unchanged heartbeat still refreshes the tray and Settings, so
+/// state nothing else watches (the usage ledger) shows up.
+const HEARTBEAT_REFRESH: Duration = Duration::from_secs(60);
+
+/// `serve` repeats its status every 5 s. A refresh reloads the config,
+/// rebuilds the tray menu and makes Settings re-read everything, so a frame
+/// that says nothing new is skipped.
+fn status_needs_refresh(
+    previous: Option<&selara_core::desktop_protocol::ServeStatus>,
+    response: &selara_core::desktop_protocol::ProtocolResponse,
+    since_refresh: Duration,
+) -> bool {
+    response.id.is_some()
+        || !response.ok
+        || previous != Some(&response.status)
+        || since_refresh >= HEARTBEAT_REFRESH
 }
 
 /// Spawn the `serve` sidecar unless one (ours or external) already runs.
@@ -918,6 +1002,7 @@ fn start_serve_locked(app: &AppHandle, sup: &Supervisor) -> Result<(), String> {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let mut decoder = selara_core::desktop_protocol::ResponseDecoder::default();
+        let mut last_refresh = Instant::now();
         while let Some(event) = rx.recv().await {
             let sup = app.state::<Supervisor>();
             if sup.generation.load(Ordering::SeqCst) != generation {
@@ -937,14 +1022,23 @@ fn start_serve_locked(app: &AppHandle, sup: &Supervisor) -> Result<(), String> {
                                     && response.status.version
                                         == selara_core::desktop_protocol::PROTOCOL_VERSION =>
                             {
-                                *lock(&sup.protocol_status) = Some(response.status.clone());
+                                let previous =
+                                    lock(&sup.protocol_status).replace(response.status.clone());
+                                let refresh = status_needs_refresh(
+                                    previous.as_ref(),
+                                    &response,
+                                    last_refresh.elapsed(),
+                                );
                                 if let Some(id) = &response.id {
                                     if let Some(waiter) = lock(&sup.protocol_waiters).remove(id) {
                                         let _ = waiter.send(response.clone());
                                     }
                                 }
                                 let _ = app.emit("serve-protocol", response);
-                                notify(&app);
+                                if refresh {
+                                    last_refresh = Instant::now();
+                                    notify(&app);
+                                }
                             }
                             Ok(_) => sup.push_log(
                                 "Unsupported background service protocol; reinstall Selara",
@@ -2242,6 +2336,64 @@ mod tests {
         configured_menu_accelerator, is_transport_error, menu_command_id, updater_configured,
         UPDATER_PUBKEY_PLACEHOLDER,
     };
+
+    #[test]
+    fn repeated_heartbeats_refresh_only_when_something_changed() {
+        use super::{status_needs_refresh, HEARTBEAT_REFRESH};
+        use selara_core::desktop_protocol::{
+            AxTrust, ProtocolResponse, ServeReadiness, ServeStatus, PROTOCOL_VERSION,
+        };
+        use std::time::Duration;
+        let status = |readiness| ServeStatus {
+            version: PROTOCOL_VERSION,
+            id: None,
+            readiness,
+            ax_trust: AxTrust::Granted,
+            generation: 3,
+            external: false,
+        };
+        let frame = |readiness| ProtocolResponse {
+            version: PROTOCOL_VERSION,
+            id: None,
+            ok: true,
+            status: status(readiness),
+            error: None,
+        };
+        let ready = status(ServeReadiness::Ready);
+        let soon = Duration::from_secs(5);
+
+        assert!(status_needs_refresh(
+            None,
+            &frame(ServeReadiness::Ready),
+            soon
+        ));
+        assert!(!status_needs_refresh(
+            Some(&ready),
+            &frame(ServeReadiness::Ready),
+            soon
+        ));
+        assert!(status_needs_refresh(
+            Some(&ready),
+            &frame(ServeReadiness::Busy),
+            soon
+        ));
+        assert!(status_needs_refresh(
+            Some(&ready),
+            &frame(ServeReadiness::Ready),
+            HEARTBEAT_REFRESH
+        ));
+        let reply = ProtocolResponse {
+            id: Some("request".into()),
+            ..frame(ServeReadiness::Ready)
+        };
+        assert!(status_needs_refresh(Some(&ready), &reply, soon));
+        let failed = ProtocolResponse {
+            ok: false,
+            error: Some("failed".into()),
+            ..frame(ServeReadiness::Ready)
+        };
+        assert!(status_needs_refresh(Some(&ready), &failed, soon));
+    }
 
     #[test]
     fn catalog_cache_separates_credentials_and_endpoints() {
