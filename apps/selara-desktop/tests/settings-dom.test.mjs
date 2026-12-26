@@ -751,6 +751,83 @@ test("an API-key setup loads without waiting for the ChatGPT account or unused C
   } finally { harness.close(); }
 });
 
+const CONNECTED = { state: "connected", logged_in: true, via_chatgpt: true, email: "user@example.test", plan: "pro", message: "ChatGPT account connected" };
+
+test("a late account result waits for Providers to be idle before redrawing it", async () => {
+  const account = deferred();
+  const harness = makeHarness({ authQueue: [account] });
+  try {
+    await harness.ready();
+    const { document } = harness.dom.window;
+    document.querySelector('[data-section="models"]').click();
+    await harness.idle();
+    const field = document.querySelector("#model");
+    value(harness.dom, "base_url", "https://draft.example/v1");
+    document.querySelector("#load-models").click();
+    await harness.idle(6);
+    assert.equal(document.querySelectorAll("#model-options option").length, 1);
+    field.focus();
+    account.resolve(CONNECTED);
+    await harness.idle(5);
+    assert.equal(document.activeElement, field, "typing keeps its field");
+    assert.match(document.querySelector('[data-provider-choice="codex"]').textContent, /Checking/);
+    field.blur();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    assert.doesNotMatch(document.querySelector('[data-provider-choice="codex"]').textContent, /Checking/);
+    assert.equal(document.querySelectorAll("#model-options option").length, 1, "an unsaved connection keeps its suggestions");
+  } finally { harness.close(); }
+});
+
+test("a launch account check cannot overwrite a sign-in started after it", async () => {
+  const account = deferred();
+  const login = deferred();
+  const harness = makeHarness({ authQueue: [account], login });
+  try {
+    await harness.ready();
+    const { document } = harness.dom.window;
+    document.querySelector("#chatgpt-login").click();
+    await harness.idle();
+    account.resolve({ state: "signed_out", logged_in: false, via_chatgpt: false, message: "stale response" });
+    await harness.idle(5);
+    assert.ok(document.querySelector("#chatgpt-login-cancel"), "sign-in is still pending");
+    assert.doesNotMatch(document.querySelector("#chatgpt-status-message").textContent, /stale response/);
+    login.resolve(CONNECTED);
+    await harness.idle(5);
+    assert.match(document.querySelector("#chatgpt-status-line").textContent, /Connected/);
+  } finally { harness.close(); }
+});
+
+test("Status follows the account after sign-in, sign-out and a connection check", async () => {
+  const harness = makeHarness({ config: config({ provider: { auth: "chatgpt", model: "saved-chat-model" } }) });
+  try {
+    await harness.ready();
+    const { document } = harness.dom.window;
+    const reads = () => callsFor(harness, "serve_status").length;
+    let before = reads();
+    document.querySelector("#chatgpt-login").click();
+    await harness.idle(6);
+    assert.ok(reads() > before, "sign-in refreshes Status");
+
+    before = reads();
+    document.querySelector("#chatgpt-logout").click();
+    await harness.idle(8);
+    assert.ok(reads() > before, "sign-out refreshes Status");
+
+    before = reads();
+    harness.authQueue.push(CONNECTED);
+    document.querySelector("#status-check-provider").click();
+    await harness.idle(6);
+    assert.ok(reads() > before, "a check that finds a new account refreshes Status");
+
+    before = reads();
+    harness.authQueue.push(CONNECTED);
+    document.querySelector("#status-check-provider").click();
+    await harness.idle(6);
+    assert.equal(reads(), before, "an unchanged account leaves the result in place");
+    assert.match(document.querySelector("#status-provider-result").textContent, /signed in/);
+  } finally { harness.close(); }
+});
+
 test("CLI connections offer suggestions, retain manual IDs and check updates only on demand", async () => {
   const harness = makeHarness({ modelQueue: [["api"], ["opus"], ["new-cursor"], ["vendor/model"]] });
   try {

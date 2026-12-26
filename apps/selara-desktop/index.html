@@ -2967,6 +2967,7 @@ body.sheet-open .content { overflow: hidden; }
         } else if (auth === "chatgpt") {
           const st = normalizeAuthStatus(await invoke("chatgpt_auth_status"));
           if (requestId !== providerStatusRequestId || $("#status-provider-result") !== expectedOut || !expectedOut.isConnected) return;
+          const wasConnected = isChatgptConnected(chatgptStatus);
           chatgptStatus = st;
           const ok = isChatgptConnected(st);
           setDot(dot, ok ? "ok" : statusDotClass(st));
@@ -2976,6 +2977,9 @@ body.sheet-open .content { overflow: hidden; }
             : authStatusMessage(st);
           if (ok) markProviderTested();
           setStatus(ok ? "Provider reachable" : authStatusMessage(st), ok ? "info" : "error");
+          // Signing in or out elsewhere changes readiness, which this row
+          // cannot show on its own.
+          if (ok !== wasConnected) accountSettled();
         } else {
           const models = await invoke("list_provider_models_cmd", {
             kind: kind,
@@ -3495,6 +3499,7 @@ body.sheet-open .content { overflow: hidden; }
   let providerSavePending = false;
   let providerTogglePending = false;
   let chatgptModelsLoading = null;
+  let modelLoadsInFlight = 0;
   let modelsAdvancedOpen = false;
   let accountControlsOpen = false;
   const providerKeychainChoices = Object.create(null);
@@ -3554,6 +3559,32 @@ body.sheet-open .content { overflow: hidden; }
     if (settingsLoaded && config.provider.auth === "chatgpt") refreshStatus();
   }
   let settingsLoaded = false;
+  // Outside a ChatGPT connection the launch account check lands after
+  // "Loaded". Rebuilding Providers under the user would drop focus and
+  // cancel a running model load, so the redraw waits until the page is idle.
+  function providersBusy() {
+    const s = $("#section-models.active");
+    const el = document.activeElement;
+    // A load finishes into the page it started on, whichever page is showing.
+    return modelLoadsInFlight > 0 || (!!s && !!el && s.contains(el) && el.matches("input, select, textarea"));
+  }
+  function showLateAccount() {
+    const view = modelsViewGeneration;
+    const attempt = () => {
+      // A newer draw already shows the account.
+      if (view !== modelsViewGeneration) return;
+      if (providersBusy()) return void setTimeout(attempt, 400);
+      // Suggestions for an unsaved connection come from a manual refresh
+      // that the redraw would not repeat, so they are carried across it.
+      captureProviderDraft();
+      const options = $("#model-options").innerHTML;
+      const hint = $("#byok-models-hint").textContent;
+      renderModels();
+      $("#model-options").innerHTML = options;
+      $("#byok-models-hint").textContent = hint;
+    };
+    attempt();
+  }
 
   function providerDraftValue(p, key, fallback) {
     return p[key] === undefined || p[key] === null ? fallback : p[key];
@@ -3773,6 +3804,7 @@ body.sheet-open .content { overflow: hidden; }
     }
     let cached;
     hint.textContent = "Refreshing models…";
+    modelLoadsInFlight += 1;
     try {
       if (cli) refreshCliRuntime(kind, binary, true);
       // Start the request immediately so repeated Refresh clicks preserve
@@ -3813,6 +3845,7 @@ body.sheet-open .content { overflow: hidden; }
       if (!automatic) setStatus(String(e), "error");
       return { ok: false, error: String(e) };
     } finally {
+      modelLoadsInFlight -= 1;
       if (current()) {
         if (chat) {
           chatgptModelsLoading = null;
@@ -4622,6 +4655,8 @@ body.sheet-open .content { overflow: hidden; }
     if (loginBtn) loginBtn.onclick = async () => {
       if (chatgptLoginPending) return;
       const requestId = ++loginRequestId;
+      // An account check still in flight describes the account before this.
+      authStatusRequestId += 1;
       chatgptLoginPending = true;
       chatgptStatus = normalizeAuthStatus({ state: "checking", message: "Waiting for browser sign-in…" });
       setStatus("Opening ChatGPT sign-in…");
@@ -4634,7 +4669,7 @@ body.sheet-open .content { overflow: hidden; }
       } catch (e) {
         if (requestId === loginRequestId) { chatgptStatus = normalizeAuthStatus({ state: "error", message: String(e) }); setStatus(String(e), "error"); }
       } finally {
-        if (requestId === loginRequestId) { chatgptLoginPending = false; renderModels(); }
+        if (requestId === loginRequestId) { chatgptLoginPending = false; renderModels(); accountSettled(); }
       }
     };
     const cancelBtn = $("#chatgpt-login-cancel");
@@ -4650,6 +4685,7 @@ body.sheet-open .content { overflow: hidden; }
         chatgptLoginPending = false;
         chatgptStatus = normalizeAuthStatus({ state: "signed_out", message: "ChatGPT sign-in was cancelled." });
         renderModels();
+        accountSettled();
         setStatus("ChatGPT sign-in cancelled");
       } catch (e) { if (requestId === loginRequestId) { cancelBtn.disabled = false; setStatus(String(e), "error"); } }
     };
@@ -4663,6 +4699,7 @@ body.sheet-open .content { overflow: hidden; }
       } finally { logoutConfirmPending = false; }
       if (!confirmed || chatgptLogoutPending) return;
       const requestId = ++logoutRequestId;
+      authStatusRequestId += 1;
       chatgptLogoutPending = true;
       chatgptStatus = normalizeAuthStatus({ state: "checking", message: "Signing out of the shared Codex account…" });
       setStatus("Signing out…");
@@ -4674,7 +4711,7 @@ body.sheet-open .content { overflow: hidden; }
         forgetCatalog("codex");
         setStatus("Signed out");
       } catch (e) { if (requestId === logoutRequestId) { chatgptStatus = normalizeAuthStatus({ state: "error", message: String(e) }); setStatus(String(e), "error"); } }
-      finally { if (requestId === logoutRequestId) { chatgptLogoutPending = false; renderModels(); } }
+      finally { if (requestId === logoutRequestId) { chatgptLogoutPending = false; renderModels(); accountSettled(); } }
     };
     const refreshBtn = $("#chatgpt-refresh");
     if (refreshBtn) refreshBtn.onclick = async () => {
@@ -6991,10 +7028,12 @@ body.sheet-open .content { overflow: hidden; }
       // The service starts alongside the window. Subscribe before reading
       // its state so a startup event cannot get lost while history loads.
       await listenForServeChanges();
+      // Status is usable once it is drawn, before history arrives, so
+      // account results follow it from here on.
+      settingsLoaded = true;
       await Promise.all([refreshStatus(), history]);
       if (needsAccount) renderModels();
-      else account.then(renderModels);
-      settingsLoaded = true;
+      else account.then(showLateAccount);
       setStatus("Loaded");
     } catch (e) {
       const msg = String(e);
