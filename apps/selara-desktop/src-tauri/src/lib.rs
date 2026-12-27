@@ -98,10 +98,16 @@ fn save_config_section(
 }
 
 /// Where the current provider's key comes from (env, keychain, config, none).
-#[tauri::command(async)]
-fn api_key_source() -> Result<ApiKeySource, String> {
-    let cfg = AppConfig::load_or_init(&AppConfig::default_path()).map_err(|e| e.to_string())?;
-    Ok(cfg.api_key_source())
+/// The keychain can wait on a prompt, so this runs on the blocking pool and
+/// not on the main thread or an async worker.
+#[tauri::command]
+async fn api_key_source() -> Result<ApiKeySource, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let cfg = AppConfig::load_or_init(&AppConfig::default_path()).map_err(|e| e.to_string())?;
+        Ok(cfg.api_key_source())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Store a key in the OS keychain for `kind` and drop any plaintext copy from
@@ -484,10 +490,15 @@ fn pid_alive(pid: u32) -> bool {
 }
 
 /// Token totals and estimated cost from the local `usage.jsonl` ledger.
-#[tauri::command(async)]
-fn usage_summary() -> Result<UsageSummary, String> {
-    let path = usage::usage_path(&AppConfig::default_path());
-    usage::summary(&path).map_err(|e| e.to_string())
+/// Parses the whole ledger, so it runs on the blocking pool.
+#[tauri::command]
+async fn usage_summary() -> Result<UsageSummary, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let path = usage::usage_path(&AppConfig::default_path());
+        usage::summary(&path).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Truncate the local usage ledger and return the (now empty) summary.
