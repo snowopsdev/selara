@@ -76,6 +76,9 @@ fn set_recording(app: &AppHandle, session_id: String, enabled: bool) -> Result<(
                 *lock(&RECORDING) = None;
                 return Err(error);
             }
+            // The lease can lapse without the tray poll ever seeing it held,
+            // so ask the poll to restore the menu when it next runs.
+            TRAY_DIRTY.store(true, Ordering::SeqCst);
         }
     } else {
         *lock(&RECORDING) = None;

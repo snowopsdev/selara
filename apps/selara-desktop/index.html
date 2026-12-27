@@ -2037,10 +2037,14 @@ body.sheet-open .content { overflow: hidden; }
     if (statusReadiness().ready) await refreshStatusUsage();
   }
 
+  // Bumped when the ledger is cleared, so a read that started before the
+  // clear cannot bring the old totals back.
+  let usageEpoch = 0;
   async function refreshStatusUsage() {
+    const epoch = usageEpoch;
     try {
       const summary = await invoke("usage_summary");
-      if (summary && typeof summary === "object") statusUsage = summary;
+      if (epoch === usageEpoch && summary && typeof summary === "object") statusUsage = summary;
     } catch (_) { /* keep the last copy; the hero falls back to "not yet tested" */ }
   }
 
@@ -2104,6 +2108,10 @@ body.sheet-open .content { overflow: hidden; }
     renderUsage();
     try {
       usageSummary = await invoke("clear_usage");
+      usageEpoch += 1;
+      statusUsage = usageSummary;
+      // The provider row cites the ledger too, so redraw all of Status.
+      renderStatus();
       setStatus("Usage cleared");
     } catch (e) {
       usageError = String(e);
@@ -3934,7 +3942,7 @@ body.sheet-open .content { overflow: hidden; }
     for (const kind of Object.keys(PROVIDERS).filter(isCliProvider)) {
       if (only && kind !== only) continue;
       const saved = config.provider.kind === kind ? config.provider : (config.provider_connections || {})[kind + ":api_key"];
-      const binary = saved && saved.cli_binary || "";
+      const binary = String(saved && saved.cli_binary || "").trim();
       // The launch check for the active CLI already covers it.
       if (!cliRuntimes.has(JSON.stringify([kind, binary]))) refreshCliRuntime(kind, binary);
     }
